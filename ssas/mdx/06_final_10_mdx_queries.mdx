@@ -1,0 +1,211 @@
+-- ====================================================================================================
+-- OLIST DATA WAREHOUSE (IS217) - BO 10 TRUY VAN MDX CHINH THUC
+-- Cube: [Olist DW]
+-- Tac gia: Tzy; Q1, Q4, Q5, Q7, Q9 viet lai ngay 30/11/2026 de chay tren cube hien tai (khong co Dim Order Date va Seller Segment)
+-- Cau truc bo truy van:
+--   - 8 cau co ban (Q1 - Q8): De hieu, phu du 5 thao tac OLAP (Roll-up, Drill-down, Slice, Dice, Pivot),
+--     du 3 nhom Fact (Fact Order Items, Fact Order Payment, Fact Seller Lead).
+--   - 2 cau nang cao (Q9 - Q10): Time Intelligence tren pheu marketing (MoM, 3M Moving Avg, YTD, Organic Share)
+--     va Pareto 80/20 + Phan hang ABC + Doi chieu da Fact qua Conformed Dimension (Dim Location).
+-- Huong dan thuc thi trong SSMS: Boi den TUNG CAU (tu dau den dau ';') roi nhan F5.
+-- ====================================================================================================
+
+
+-- ====================================================================================================
+-- PHAN 1: 8 CAU TRUY VAN CO BAN (Q1 - Q8)
+-- ====================================================================================================
+
+-- Q1 [ROLL-UP | Fact Order Payment + Dim Payment Type]
+-- Tong gia tri thanh toan, so lan thanh toan va gia tri trung binh moi lan theo hinh thuc thanh toan
+-- Business Question: Khach hang Olist uu tien hinh thuc thanh toan nao, va gia tri moi lan thanh toan khac nhau ra sao?
+-- Ket qua doi chieu: credit_card 12,542,084.19 (76,795 lan, TB 163.32) | boleto 2,869,361.27 (19,784 lan, TB 145.03) | voucher 379,436.87 (5,775 lan, TB 65.70) | debit_card 217,989.79 (1,529 lan, TB 142.57)
+WITH MEMBER [Measures].[Avg Payment] AS
+    IIF([Measures].[Payment Count] = 0, NULL, [Measures].[Payment Value] / [Measures].[Payment Count]),
+    FORMAT_STRING = "#,##0.00"
+SELECT { [Measures].[Payment Value], [Measures].[Payment Count], [Measures].[Avg Payment] } ON COLUMNS,
+       NON EMPTY ORDER([Dim Payment Type].[Payment Type].[Payment Type].MEMBERS, [Measures].[Payment Value], BDESC) ON ROWS
+FROM [Olist DW];
+
+
+-- Q2 [ROLL-UP | Fact Order Items + Dim Product]
+-- Top 10 nhom san pham (Category) co doanh thu cao nhat
+-- Business Question: 10 nganh hang chu luc nao mang lai doanh thu cao nhat cho Olist?
+-- Ket qua doi chieu (Top 3):
+--   1. beleza_saude: 1,258,681.34 (9,670 mon)
+--   2. relogios_presentes: 1,205,005.68 (5,991 mon)
+--   3. cama_mesa_banho: 1,036,988.68 (11,115 mon)
+SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       TOPCOUNT(
+           NONEMPTY([Dim Product].[Product Hierarchy].[Product Category Name].MEMBERS, [Measures].[Price]),
+           10,
+           [Measures].[Price]
+       ) ON ROWS
+FROM [Olist DW];
+
+
+-- Q3 [DRILL-DOWN | Fact Order Items + Dim Location]
+-- Tu 3 bang trong diem (SP, RJ, MG) khoan sau xuong Top 3 thanh pho co doanh thu cao nhat moi bang
+-- Business Question: O 3 bang lon nhat, nhung thanh pho nao dong gop doanh thu cao nhat de uu tien dat kho trung chuyen?
+-- Ket qua doi chieu:
+--   SP (5,202,955.05): sao paulo (1,914,924.54), campinas (187,844.53), guarulhos (144,268.39)
+--   RJ (1,824,092.67): rio de janeiro (992,538.86), niteroi (117,907.12), nova iguacu (60,234.09)
+--   MG (1,585,308.03): belo horizonte (355,611.13), juiz de fora (65,140.77), contagem (49,542.22)
+SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       DRILLDOWNLEVELTOP(
+           { [Dim Location].[Location Hierarchy].[Geolocation State].&[SP],
+             [Dim Location].[Location Hierarchy].[Geolocation State].&[RJ],
+             [Dim Location].[Location Hierarchy].[Geolocation State].&[MG] },
+           3,
+           ,
+           [Measures].[Price]
+       ) ON ROWS
+FROM [Olist DW];
+
+
+-- Q4 [DRILL-DOWN | Fact Seller Lead + Dim Contact Date]
+-- Khoan sau tu cap nam xuong tung thang lien he dau tien cua lead (MQL)
+-- Business Question: So lead tiep can va so hop dong chot duoc bien dong theo tung thang nhu the nao?
+-- Ket qua doi chieu: 2017: 2,002 leads / 61 won (2017-06 den 2017-12) | 2018: 5,998 leads / 781 won (2018-01 den 2018-05) | thang cao nhat 2018-04: 1,352 leads
+SELECT { [Measures].[Lead Count], [Measures].[Won Leads] } ON COLUMNS,
+       NON EMPTY DRILLDOWNLEVEL([Dim Contact Date].[Contact Date Hierarchy].[Contact Year].MEMBERS) ON ROWS
+FROM [Olist DW];
+
+
+-- Q5 [SLICE | Fact Order Items + Dim Product + Dim Location]
+-- Cat lat theo nganh hang doanh thu cao nhat (beleza_saude), xem 5 bang khach hang mua nhieu nhat
+-- Business Question: Nganh lam dep va suc khoe ban chay nhat o nhung bang nao, phi van chuyen tuong ung ra sao?
+-- Ket qua doi chieu: SP 462,305.22 (4,204 mon) | MG 157,558.30 (1,086) | RJ 145,298.62 (1,064) | PR 54,949.36 (425) | BA 51,367.91 (350)
+SELECT { [Measures].[Price], [Measures].[Freight Value], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       NON EMPTY TOPCOUNT([Dim Location].[Location Hierarchy].[Geolocation State].MEMBERS, 5, [Measures].[Price]) ON ROWS
+FROM [Olist DW]
+WHERE ( [Dim Product].[Product Hierarchy].[Product Category Name].&[beleza_saude] );
+
+
+-- Q6 [DICE | Fact Order Payment + Dim Payment Type + Dim Location]
+-- Cat khoi con so sanh 2 hinh thuc thanh toan chu luc (credit_card, boleto) tai 3 bang trong diem (SP, RJ, MG)
+-- Business Question: Chenh lech gia tri thanh toan giua The tin dung va Phieu thu Boleto tai 3 bang lon nhat la bao nhieu?
+-- Ket qua doi chieu:
+--   SP: credit_card = 4,625,784.80 | boleto = 1,071,968.52
+--   RJ: credit_card = 1,719,332.62 | boleto = 326,296.49
+--   MG: credit_card = 1,460,905.12 | boleto = 338,448.17
+SELECT { [Dim Payment Type].[Payment Type].&[credit_card],
+         [Dim Payment Type].[Payment Type].&[boleto] } ON COLUMNS,
+       { [Dim Location].[Location Hierarchy].[Geolocation State].&[SP],
+         [Dim Location].[Location Hierarchy].[Geolocation State].&[RJ],
+         [Dim Location].[Location Hierarchy].[Geolocation State].&[MG] } ON ROWS
+FROM [Olist DW]
+WHERE ( [Measures].[Payment Value] );
+
+
+-- Q7 [PIVOT | Fact Seller Lead + Dim Lead Origin + Dim Contact Date]
+-- Xoay truc so voi Q8: kenh marketing dua len cot, nam lien he dua xuong dong
+-- Business Question: Moi kenh marketing dong gop bao nhieu lead trong tung nam?
+-- Ket qua doi chieu: organic_search 560 (2017) / 1,736 (2018) | paid_search 404 / 1,182 | social 299 / 1,051 | unknown 298 / 861
+SELECT NON EMPTY ORDER([Dim Lead Origin].[Origin].[Origin].MEMBERS, [Measures].[Lead Count], BDESC) ON COLUMNS,
+       NON EMPTY [Dim Contact Date].[Contact Date Hierarchy].[Contact Year].MEMBERS ON ROWS
+FROM [Olist DW]
+WHERE ( [Measures].[Lead Count] );
+
+
+-- Q8 [ROLL-UP + CALCULATED MEMBER | Fact Seller Lead + Dim Lead Origin]
+-- Tong hop phieu tiep thi (Leads), so hop dong thanh cong (Won Leads) va Ty le chuyen doi theo kenh
+-- Business Question: Kenh marketing B2B nao thu hut duoc nhieu seller tiem nang va co ty le chot hop dong cao nhat?
+-- Ket qua doi chieu (Top 3):
+--   organic_search: 2,296 leads | 271 won | 11.80%
+--   paid_search:    1,586 leads | 195 won | 12.30%
+--   social:         1,350 leads |  75 won |  5.56%
+WITH MEMBER [Measures].[Ty Le Chuyen Doi] AS
+    IIF([Measures].[Lead Count] = 0, NULL, [Measures].[Won Leads] / [Measures].[Lead Count]),
+    FORMAT_STRING = "0.00%"
+SELECT { [Measures].[Lead Count], [Measures].[Won Leads], [Measures].[Ty Le Chuyen Doi] } ON COLUMNS,
+       ORDER([Dim Lead Origin].[Origin].[Origin].MEMBERS, [Measures].[Lead Count], BDESC) ON ROWS
+FROM [Olist DW];
+
+
+-- ====================================================================================================
+-- PHAN 2: 2 CAU TRUY VAN NANG CAO (Q9 - Q10)
+-- ====================================================================================================
+
+-- Q9 [ADVANCED 1 - TIME INTELLIGENCE TREN PHEU MARKETING]
+-- Phan tich phieu tiep thi theo thang lien he, 2017-07 den 2018-05 (bo 2017-06 vi chi co 4 lead):
+--   1. Lead Count, Won Leads va Ty le chuyen doi
+--   2. MoM Lead Growth %: tang truong so lead so voi thang truoc (.PREVMEMBER)
+--   3. 3M Moving Avg Leads: trung binh truot 3 thang (LASTPERIODS)
+--   4. YTD Won Leads: so hop dong chot luy ke tu dau nam (PERIODSTODATE theo Contact Year)
+--   5. Organic Share %: ty trong lead tu kenh organic_search trong thang (tuple cheo dimension)
+-- Ket qua doi chieu: Ty le chuyen doi tang tu 0.84% (2017-07) len 14.49% (2018-02) roi giam con 9.98% (2018-05); YTD 2018 dat 781 hop dong; organic_search chiem 22.59% den 36.11% so lead moi thang
+WITH
+MEMBER [Measures].[Conversion %] AS
+    IIF([Measures].[Lead Count] = 0, NULL, [Measures].[Won Leads] / [Measures].[Lead Count]),
+    FORMAT_STRING = "0.00%"
+MEMBER [Measures].[Prev Month Leads] AS
+    ([Dim Contact Date].[Contact Date Hierarchy].CURRENTMEMBER.PREVMEMBER, [Measures].[Lead Count])
+MEMBER [Measures].[MoM Lead Growth %] AS
+    IIF([Dim Contact Date].[Contact Date Hierarchy].CURRENTMEMBER IS [Dim Contact Date].[Contact Date Hierarchy].[Contact Month].&[201707]
+        OR ISEMPTY([Measures].[Prev Month Leads]) OR [Measures].[Prev Month Leads] = 0, NULL,
+        ([Measures].[Lead Count] - [Measures].[Prev Month Leads]) / [Measures].[Prev Month Leads]),
+    FORMAT_STRING = "0.00%"
+MEMBER [Measures].[3M Moving Avg Leads] AS
+    AVG(LASTPERIODS(3, [Dim Contact Date].[Contact Date Hierarchy].CURRENTMEMBER), [Measures].[Lead Count]),
+    FORMAT_STRING = "#,##0.0"
+MEMBER [Measures].[YTD Won Leads] AS
+    SUM(PERIODSTODATE([Dim Contact Date].[Contact Date Hierarchy].[Contact Year],
+                      [Dim Contact Date].[Contact Date Hierarchy].CURRENTMEMBER), [Measures].[Won Leads])
+MEMBER [Measures].[Organic Share %] AS
+    IIF([Measures].[Lead Count] = 0, NULL,
+        ([Dim Lead Origin].[Origin].&[organic_search], [Measures].[Lead Count]) / [Measures].[Lead Count]),
+    FORMAT_STRING = "0.00%"
+SELECT { [Measures].[Lead Count], [Measures].[Won Leads], [Measures].[Conversion %],
+         [Measures].[MoM Lead Growth %], [Measures].[3M Moving Avg Leads],
+         [Measures].[YTD Won Leads], [Measures].[Organic Share %] } ON COLUMNS,
+       { [Dim Contact Date].[Contact Date Hierarchy].[Contact Month].&[201707] :
+         [Dim Contact Date].[Contact Date Hierarchy].[Contact Month].&[201805] } ON ROWS
+FROM [Olist DW];
+
+
+-- Q10 [ADVANCED 2 - PARETO 80/20 ABC TIERING & MULTI-FACT CONFORMED DIMENSION RECONCILIATION]
+-- Ket hop 2 Measure Group (Fact Order Items & Fact Order Payment) qua Conformed Dimension [Dim Location]:
+--   1. Sap xep 27 bang theo doanh thu giam dan (WITH SET [Ranked States])
+--   2. Tinh Ty trong doanh thu (State Share %), Doanh thu luy ke (Cumulative Share %) va Phan hang ABC (A: <=80%, B: 80-95%, C: >95%)
+--   3. Tinh Ty le phi van chuyen / Gia hang (Freight Ratio %) de danh gia ganh nang logistics vung xa
+--   4. Doi chieu da Fact: So sanh Payment Value voi (Price + Freight Value) qua chi so Payment vs Order Gap
+-- Insight nghiep vu:
+--   - 6 bang nhom A (SP, RJ, MG, RS, PR, SC) chiem 77.74% doanh thu toan quoc.
+--   - Chi phi van chuyen o SP chi 13.81% gia tri hang, trong khi cac bang nhom B/C nhu MA (26.35%) hay RR (28.55%) cao gap doi.
+--   - Payment Value khop sat (Price + Freight), chenh lech duong nho (+569.95 o SP, +385.94 o MG) phan anh lam tron/lai tra gop.
+WITH
+SET [Ranked States] AS
+    ORDER(
+        NONEMPTY([Dim Location].[Location Hierarchy].[Geolocation State].MEMBERS, [Measures].[Price]),
+        [Measures].[Price],
+        BDESC
+    )
+MEMBER [Measures].[State Share %] AS
+    IIF((ROOT([Dim Location]), [Measures].[Price]) = 0,
+        NULL,
+        [Measures].[Price] / (ROOT([Dim Location]), [Measures].[Price])),
+    FORMAT_STRING = "0.00%"
+MEMBER [Measures].[Cumulative Price] AS
+    SUM(HEAD([Ranked States], RANK([Dim Location].[Location Hierarchy].CURRENTMEMBER, [Ranked States])), [Measures].[Price]),
+    FORMAT_STRING = "#,##0.00"
+MEMBER [Measures].[Cumulative Share %] AS
+    [Measures].[Cumulative Price] / (ROOT([Dim Location]), [Measures].[Price]),
+    FORMAT_STRING = "0.00%"
+MEMBER [Measures].[ABC Tier] AS
+    IIF([Measures].[Cumulative Share %] <= 0.80, "A (Top 80%)",
+        IIF([Measures].[Cumulative Share %] <= 0.95, "B (80%-95%)", "C (Bottom 5%)"))
+MEMBER [Measures].[Freight Ratio %] AS
+    IIF([Measures].[Price] = 0, NULL, [Measures].[Freight Value] / [Measures].[Price]),
+    FORMAT_STRING = "0.00%"
+MEMBER [Measures].[Payment vs Order Gap] AS
+    [Measures].[Payment Value] - ([Measures].[Price] + [Measures].[Freight Value]),
+    FORMAT_STRING = "#,##0.00"
+SELECT { [Measures].[Price],
+         [Measures].[State Share %],
+         [Measures].[Cumulative Share %],
+         [Measures].[ABC Tier],
+         [Measures].[Freight Ratio %],
+         [Measures].[Payment Value],
+         [Measures].[Payment vs Order Gap] } ON COLUMNS,
+       [Ranked States] ON ROWS
+FROM [Olist DW];
