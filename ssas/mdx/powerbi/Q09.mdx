@@ -1,0 +1,32 @@
+WITH
+MEMBER [Measures].[Prev Month Price] AS
+    ([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER.PREVMEMBER, [Measures].[Price])
+MEMBER [Measures].[MoM Growth %] AS
+    IIF([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER IS [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201701]
+        OR ISEMPTY([Measures].[Prev Month Price]) OR [Measures].[Prev Month Price] = 0,
+        NULL,
+        ([Measures].[Price] - [Measures].[Prev Month Price]) / [Measures].[Prev Month Price]),
+    FORMAT_STRING = "+0.00%;-0.00%;0.00%"
+MEMBER [Measures].[YoY Same Month Price] AS
+    IIF([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER.PARENT IS [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018],
+        (PARALLELPERIOD([Dim Order Date].[Order Date Hierarchy].[Order Year], 1, [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]),
+        NULL)
+MEMBER [Measures].[YoY Growth %] AS
+    IIF(ISEMPTY([Measures].[YoY Same Month Price]) OR [Measures].[YoY Same Month Price] = 0,
+        NULL,
+        ([Measures].[Price] - [Measures].[YoY Same Month Price]) / [Measures].[YoY Same Month Price]),
+    FORMAT_STRING = "+0.00%;-0.00%;0.00%"
+MEMBER [Measures].[3M Moving Avg] AS
+    AVG(LASTPERIODS(3, [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]),
+    FORMAT_STRING = "#,##0.00"
+MEMBER [Measures].[YTD Revenue] AS
+    SUM(PERIODSTODATE([Dim Order Date].[Order Date Hierarchy].[Order Year], [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]),
+    FORMAT_STRING = "#,##0.00"
+SELECT { [Measures].[Price],
+         [Measures].[MoM Growth %],
+         [Measures].[YoY Growth %],
+         [Measures].[3M Moving Avg],
+         [Measures].[YTD Revenue] } ON COLUMNS,
+       { [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201701] :
+         [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201808] } ON ROWS
+FROM [Olist DW]

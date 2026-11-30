@@ -1,0 +1,7 @@
+SELECT { [Dim Payment Type].[Payment Type].&[credit_card],
+         [Dim Payment Type].[Payment Type].&[boleto] } ON COLUMNS,
+       { [Dim Location].[Location Hierarchy].[Geolocation State].&[SP],
+         [Dim Location].[Location Hierarchy].[Geolocation State].&[RJ],
+         [Dim Location].[Location Hierarchy].[Geolocation State].&[MG] } ON ROWS
+FROM [Olist DW]
+WHERE ( [Measures].[Payment Value] )

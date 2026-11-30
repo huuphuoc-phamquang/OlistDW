@@ -1,0 +1,10 @@
+SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       DRILLDOWNLEVELTOP(
+           { [Dim Location].[Location Hierarchy].[Geolocation State].&[SP],
+             [Dim Location].[Location Hierarchy].[Geolocation State].&[RJ],
+             [Dim Location].[Location Hierarchy].[Geolocation State].&[MG] },
+           3,
+           ,
+           [Measures].[Price]
+       ) ON ROWS
+FROM [Olist DW]

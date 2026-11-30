@@ -1,0 +1,36 @@
+WITH
+SET [Ranked States] AS
+    ORDER(
+        NONEMPTY([Dim Location].[Location Hierarchy].[Geolocation State].MEMBERS, [Measures].[Price]),
+        [Measures].[Price],
+        BDESC
+    )
+MEMBER [Measures].[State Share %] AS
+    IIF((ROOT([Dim Location]), [Measures].[Price]) = 0,
+        NULL,
+        [Measures].[Price] / (ROOT([Dim Location]), [Measures].[Price])),
+    FORMAT_STRING = "0.00%"
+MEMBER [Measures].[Cumulative Price] AS
+    SUM(HEAD([Ranked States], RANK([Dim Location].[Location Hierarchy].CURRENTMEMBER, [Ranked States])), [Measures].[Price]),
+    FORMAT_STRING = "#,##0.00"
+MEMBER [Measures].[Cumulative Share %] AS
+    [Measures].[Cumulative Price] / (ROOT([Dim Location]), [Measures].[Price]),
+    FORMAT_STRING = "0.00%"
+MEMBER [Measures].[ABC Tier] AS
+    IIF([Measures].[Cumulative Share %] <= 0.80, "A (Top 80%)",
+        IIF([Measures].[Cumulative Share %] <= 0.95, "B (80%-95%)", "C (Bottom 5%)"))
+MEMBER [Measures].[Freight Ratio %] AS
+    IIF([Measures].[Price] = 0, NULL, [Measures].[Freight Value] / [Measures].[Price]),
+    FORMAT_STRING = "0.00%"
+MEMBER [Measures].[Payment vs Order Gap] AS
+    [Measures].[Payment Value] - ([Measures].[Price] + [Measures].[Freight Value]),
+    FORMAT_STRING = "#,##0.00"
+SELECT { [Measures].[Price],
+         [Measures].[State Share %],
+         [Measures].[Cumulative Share %],
+         [Measures].[ABC Tier],
+         [Measures].[Freight Ratio %],
+         [Measures].[Payment Value],
+         [Measures].[Payment vs Order Gap] } ON COLUMNS,
+       [Ranked States] ON ROWS
+FROM [Olist DW]

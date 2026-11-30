@@ -1,0 +1,4 @@
+SELECT { [Measures].[Price], [Measures].[Freight Value], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       NON EMPTY TOPCOUNT([Dim Location].[Location Hierarchy].[Geolocation State].MEMBERS, 5, [Measures].[Price]) ON ROWS
+FROM [Olist DW]
+WHERE ( [Dim Product].[Product Hierarchy].[Product Category Name].&[beleza_saude] )

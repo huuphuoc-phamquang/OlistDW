@@ -1,0 +1,7 @@
+SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       TOPCOUNT(
+           NONEMPTY([Dim Product].[Product Hierarchy].[Product Category Name].MEMBERS, [Measures].[Price]),
+           10,
+           [Measures].[Price]
+       ) ON ROWS
+FROM [Olist DW]

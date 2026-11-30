@@ -1,0 +1,6 @@
+WITH MEMBER [Measures].[Ty Le Chuyen Doi] AS
+    IIF([Measures].[Lead Count] = 0, NULL, [Measures].[Won Leads] / [Measures].[Lead Count]),
+    FORMAT_STRING = "0.00%"
+SELECT { [Measures].[Lead Count], [Measures].[Won Leads], [Measures].[Ty Le Chuyen Doi] } ON COLUMNS,
+       ORDER([Dim Lead Origin].[Origin].[Origin].MEMBERS, [Measures].[Lead Count], BDESC) ON ROWS
+FROM [Olist DW]

@@ -1,0 +1,8 @@
+SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       NON EMPTY DRILLDOWNMEMBER(
+           { [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2017],
+             [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018] },
+           { [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2017],
+             [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018] }
+       ) ON ROWS
+FROM [Olist DW]
