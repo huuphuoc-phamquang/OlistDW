@@ -12,6 +12,8 @@ Hai notebook đã được Run All và lưu output trên dữ liệu thật. Ch�
 
 ```bash
 python mining/seller_features_extended.py --source data/raw/csv --output artifacts/seller_segmentation_v2 --min-orders 3
+# hoặc đọc thẳng từ kho OlistDW (cần pyodbc, kho đã nạp 11 cột của fact_order_items):
+python mining/seller_features_extended.py --warehouse "Driver={ODBC Driver 18 for SQL Server};Server=.;Database=OlistDW;Trusted_Connection=yes;TrustServerCertificate=yes" --output artifacts/seller_segmentation_v3_dw
 python mining/seller_kmeans.py --inputs artifacts/seller_segmentation_v2 --output artifacts/seller_kmeans
 python mining/prepare_segment_handoff.py
 python -m unittest discover -s mining -p "test_*.py" -v

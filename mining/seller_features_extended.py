@@ -66,6 +66,55 @@ def load_extended(source):
     return tables, manifest
 
 
+# OlistDW -> the raw Olist table shapes the feature code expects; feature logic stays unchanged.
+WAREHOUSE_QUERIES = {
+    'sellers': """SELECT s.seller_id, l.geolocation_zip_code_prefix AS seller_zip_code_prefix,
+                         l.geolocation_city AS seller_city, l.geolocation_state AS seller_state
+                  FROM dbo.dim_seller s LEFT JOIN dbo.dim_location l ON l.location_id = s.location_id""",
+    'order_items': """SELECT order_id, order_item_id, seller_id, product_id,
+                             CAST(price AS float) AS price, CAST(freight_value AS float) AS freight_value
+                      FROM dbo.fact_order_items""",
+    'orders': """SELECT DISTINCT order_id, customer_id, order_status, order_purchase_timestamp,
+                        order_delivered_customer_date, order_estimated_delivery_date
+                 FROM dbo.fact_order_items""",
+    'products': "SELECT * FROM dbo.dim_product",
+    # Reviews/payments of orders without items cannot belong to a seller; the raw validator rejects them.
+    'order_reviews': """SELECT r.* FROM dbo.dim_review r
+                        WHERE EXISTS (SELECT 1 FROM dbo.fact_order_items f WHERE f.order_id = r.order_id)""",
+    'customers': """SELECT c.customer_id, c.customer_unique_id, l.geolocation_zip_code_prefix AS customer_zip_code_prefix,
+                           l.geolocation_city AS customer_city, l.geolocation_state AS customer_state
+                    FROM dbo.dim_customer c LEFT JOIN dbo.dim_location l ON l.location_id = c.location_id""",
+    'geolocation': """SELECT geolocation_zip_code_prefix, geolocation_lat, geolocation_lng, geolocation_city, geolocation_state
+                      FROM dbo.dim_location""",
+    'order_payments': """SELECT p.* FROM dbo.fact_order_payment p
+                         WHERE EXISTS (SELECT 1 FROM dbo.fact_order_items f WHERE f.order_id = p.order_id)""",
+    'leads_closed': """SELECT mql_id, seller_id, won_date, business_segment, lead_type, business_type, declared_monthly_revenue
+                       FROM dbo.fact_seller_lead WHERE is_won = 1""",
+}
+
+
+def load_warehouse(connection_string):
+    import warnings
+    import pyodbc
+    tables, manifest = {}, {'warehouse': {}}
+    with pyodbc.connect(connection_string, readonly=True) as con:
+        with warnings.catch_warnings():  # pandas warns that pyodbc is not SQLAlchemy; reads are plain SELECTs
+            warnings.simplefilter('ignore', UserWarning)
+            for name, query in WAREHOUSE_QUERIES.items():
+                tables[name] = pd.read_sql(query, con)
+            dropped = pd.read_sql("""SELECT
+                (SELECT COUNT(*) FROM dbo.dim_review r WHERE NOT EXISTS (SELECT 1 FROM dbo.fact_order_items f WHERE f.order_id = r.order_id)) AS reviews,
+                (SELECT COUNT(*) FROM dbo.fact_order_payment p WHERE NOT EXISTS (SELECT 1 FROM dbo.fact_order_items f WHERE f.order_id = p.order_id)) AS payments""", con)
+        manifest['warehouse'] = {'server': con.getinfo(pyodbc.SQL_SERVER_NAME), 'database': con.getinfo(pyodbc.SQL_DATABASE_NAME),
+                                 'rows': {k: len(v) for k, v in tables.items()},
+                                 'dropped_orphans_without_items': dropped.iloc[0].astype(int).to_dict()}
+    for frame in tables.values():
+        for column in frame.columns:
+            if column.endswith('_id') or column.endswith('_prefix'):
+                frame[column] = frame[column].astype('string')
+    return tables, manifest
+
+
 def validate_unique(frame, keys, name):
     if frame[keys].isna().any().any() or frame.duplicated(keys).any():
         raise ValueError(f'{name}: null or conflicting duplicate key {keys}')
@@ -324,8 +373,8 @@ def select_preprocess(profiles, selected=None):
     return matrix,metadata,corr,transformed
 
 
-def run_extended(source, output, min_orders=3):
-    tables,manifest=load_extended(source)
+def run_extended(source, output, min_orders=3, warehouse=None):
+    tables,manifest=load_warehouse(warehouse) if warehouse else load_extended(source)
     # Legacy validator receives its five base tables only.
     from seller_segmentation import REQUIRED
     sales,sellers,audit=prepare_data({k:tables[k] for k in REQUIRED})
@@ -377,10 +426,12 @@ def run_extended(source, output, min_orders=3):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source',required=True,type=Path)
+    src=parser.add_mutually_exclusive_group(required=True)
+    src.add_argument('--source',type=Path,help='raw Olist CSV folder or SQLite file')
+    src.add_argument('--warehouse',help='ODBC connection string to OlistDW, e.g. "Driver={ODBC Driver 18 for SQL Server};Server=.;Database=OlistDW;Trusted_Connection=yes;TrustServerCertificate=yes"')
     parser.add_argument('--output',type=Path,default=Path('artifacts/seller_segmentation_v2'))
     parser.add_argument('--min-orders',type=int,default=3)
     args=parser.parse_args()
     if args.min_orders<1:parser.error('--min-orders must be positive')
-    _,matrix,audit,meta=run_extended(args.source,args.output,args.min_orders)
+    _,matrix,audit,meta=run_extended(args.source,args.output,args.min_orders,warehouse=args.warehouse)
     print(json.dumps({'shape':list(matrix.shape),'features':meta['feature_order'],'audit':audit},ensure_ascii=False,indent=2))
