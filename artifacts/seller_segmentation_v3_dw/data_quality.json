@@ -1,0 +1,118 @@
+{
+  "source_rows": {
+    "sellers": 3095,
+    "order_items": 112650,
+    "orders": 98666,
+    "products": 32951,
+    "order_reviews": 97685,
+    "customers": 99441,
+    "geolocation": 1000325,
+    "order_payments": 103056,
+    "leads_closed": 842
+  },
+  "exact_duplicates_removed": {
+    "sellers": 0,
+    "order_items": 0,
+    "orders": 0,
+    "products": 0,
+    "order_reviews": 0
+  },
+  "invalid_dates": {
+    "order_purchase_timestamp": 0,
+    "order_delivered_customer_date": 0,
+    "order_estimated_delivery_date": 0
+  },
+  "invalid_review_scores": 0,
+  "item_rows_by_order_status": {
+    "delivered": 110197,
+    "shipped": 1185,
+    "canceled": 542,
+    "invoiced": 359,
+    "processing": 357,
+    "unavailable": 7,
+    "approved": 3
+  },
+  "delivered_items_missing_purchase_date": 0,
+  "eligible_item_rows": 110197,
+  "eligible_orders": 96478,
+  "multi_seller_orders": 1275,
+  "orders_with_multiple_reviews": 243,
+  "reference_date": "2018-08-30T00:00:00",
+  "purchase_start": "2016-09-15T12:16:38",
+  "purchase_end": "2018-08-29T15:00:37",
+  "eligible_sellers": 2970,
+  "excluded_sellers": 125,
+  "invalid_delivery_seller_orders": 8,
+  "invalid_deadline_seller_orders": 8,
+  "geo_invalid_rows": 195,
+  "geo_unique_zip_count": 19177,
+  "seller_coordinate_sources": {
+    "zip": 3088,
+    "city": 7
+  },
+  "customer_coordinate_sources": {
+    "zip": 99162,
+    "city": 221,
+    "state": 58
+  },
+  "seller_orders_missing_distance": 0,
+  "sellers_only_unknown_category": 0,
+  "single_category_sellers": 1596,
+  "marketing_matched_eligible_sellers": 376,
+  "growth_periods": {
+    "sales_previous": [
+      "2017-08-01",
+      "2018-02-01"
+    ],
+    "sales_recent": [
+      "2018-02-01",
+      "2018-08-01"
+    ],
+    "category_years": [
+      2017,
+      2018
+    ],
+    "category_months": [
+      1,
+      7
+    ],
+    "end_bound_exclusive": true
+  },
+  "source_manifest": {
+    "warehouse": {
+      "server": "DESKTOP-AJ19VOT",
+      "database": "OlistDW",
+      "rows": {
+        "sellers": 3095,
+        "order_items": 112650,
+        "orders": 98666,
+        "products": 32951,
+        "order_reviews": 97685,
+        "customers": 99441,
+        "geolocation": 1000325,
+        "order_payments": 103056,
+        "leads_closed": 842
+      },
+      "dropped_orphans_without_items": {
+        "reviews": 725,
+        "payments": 830
+      }
+    }
+  },
+  "minimum_delivered_orders": 3,
+  "model_shape": [
+    2129,
+    12
+  ],
+  "low_order_sellers": 841,
+  "eligible_total_sales": 13221498.11,
+  "main_cohort_total_sales": 12956722.45,
+  "versions": {
+    "python": "3.14.6",
+    "numpy": "2.5.1",
+    "pandas": "3.0.5",
+    "sklearn": "1.9.0"
+  },
+  "model_excluded_sellers": 966,
+  "main_cohort_sales_coverage": 0.9799738533563198
+}
