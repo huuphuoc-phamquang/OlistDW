@@ -1,11 +1,11 @@
 -- ====================================================================================================
 -- OLIST DATA WAREHOUSE (IS217) - BO 10 TRUY VAN MDX CHINH THUC
 -- Cube: [Olist DW]
--- Tac gia: Tzy; Q1, Q4, Q5, Q7, Q9 viet lai ngay 30/11/2026 de chay tren cube hien tai (khong co Dim Order Date va Seller Segment)
+-- Tac gia: Tzy; Q5, Q7 viet lai ngay 30/11/2026 de chay tren cube hien tai (cube co Dim Order Date, khong co Seller Segment)
 -- Cau truc bo truy van:
 --   - 8 cau co ban (Q1 - Q8): De hieu, phu du 5 thao tac OLAP (Roll-up, Drill-down, Slice, Dice, Pivot),
---     du 3 nhom Fact (Fact Order Items, Fact Order Payment, Fact Seller Lead).
---   - 2 cau nang cao (Q9 - Q10): Time Intelligence tren pheu marketing (MoM, 3M Moving Avg, YTD, Organic Share)
+--     du 3 nhom Fact (Fact Order Items, Fact Order Payment, Fact Seller Lead) va chieu thoi gian Dim Order Date.
+--   - 2 cau nang cao (Q9 - Q10): Time Intelligence theo thang dat hang (MoM, YoY, 3M Moving Avg, YTD)
 --     va Pareto 80/20 + Phan hang ABC + Doi chieu da Fact qua Conformed Dimension (Dim Location).
 -- Huong dan thuc thi trong SSMS: Boi den TUNG CAU (tu dau den dau ';') roi nhan F5.
 -- ====================================================================================================
@@ -15,15 +15,15 @@
 -- PHAN 1: 8 CAU TRUY VAN CO BAN (Q1 - Q8)
 -- ====================================================================================================
 
--- Q1 [ROLL-UP | Fact Order Payment + Dim Payment Type]
--- Tong gia tri thanh toan, so lan thanh toan va gia tri trung binh moi lan theo hinh thuc thanh toan
--- Business Question: Khach hang Olist uu tien hinh thuc thanh toan nao, va gia tri moi lan thanh toan khac nhau ra sao?
--- Ket qua doi chieu: credit_card 12,542,084.19 (76,795 lan, TB 163.32) | boleto 2,869,361.27 (19,784 lan, TB 145.03) | voucher 379,436.87 (5,775 lan, TB 65.70) | debit_card 217,989.79 (1,529 lan, TB 142.57)
-WITH MEMBER [Measures].[Avg Payment] AS
-    IIF([Measures].[Payment Count] = 0, NULL, [Measures].[Payment Value] / [Measures].[Payment Count]),
-    FORMAT_STRING = "#,##0.00"
-SELECT { [Measures].[Payment Value], [Measures].[Payment Count], [Measures].[Avg Payment] } ON COLUMNS,
-       NON EMPTY ORDER([Dim Payment Type].[Payment Type].[Payment Type].MEMBERS, [Measures].[Payment Value], BDESC) ON ROWS
+-- Q1 [ROLL-UP | Fact Order Items + Dim Order Date]
+-- Doanh thu hang hoa, phi van chuyen va so luong mon hang theo tung nam dat hang
+-- Business Question: Quy mo giao dich cua san Olist tang truong nhu the nao qua cac nam 2016, 2017, 2018?
+-- Ket qua doi chieu (OlistDW / olist.sqlite):
+--   2016: Price = 49,785.92 | Freight = 7,397.29 | Count = 370
+--   2017: Price = 6,155,806.98 | Freight = 986,865.45 | Count = 50,864
+--   2018: Price = 7,386,050.80 | Freight = 1,257,646.80 | Count = 61,416
+SELECT { [Measures].[Price], [Measures].[Freight Value], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       NON EMPTY [Dim Order Date].[Order Date Hierarchy].[Order Year].MEMBERS ON ROWS
 FROM [Olist DW];
 
 
@@ -62,12 +62,17 @@ SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS,
 FROM [Olist DW];
 
 
--- Q4 [DRILL-DOWN | Fact Seller Lead + Dim Contact Date]
--- Khoan sau tu cap nam xuong tung thang lien he dau tien cua lead (MQL)
--- Business Question: So lead tiep can va so hop dong chot duoc bien dong theo tung thang nhu the nao?
--- Ket qua doi chieu: 2017: 2,002 leads / 61 won (2017-06 den 2017-12) | 2018: 5,998 leads / 781 won (2018-01 den 2018-05) | thang cao nhat 2018-04: 1,352 leads
-SELECT { [Measures].[Lead Count], [Measures].[Won Leads] } ON COLUMNS,
-       NON EMPTY DRILLDOWNLEVEL([Dim Contact Date].[Contact Date Hierarchy].[Contact Year].MEMBERS) ON ROWS
+-- Q4 [DRILL-DOWN | Fact Order Items + Dim Order Date]
+-- Khoan sau tu cap nam (2017, 2018) xuong chi tiet tung thang dat hang
+-- Business Question: Doanh thu va san luong ban hang bien dong theo mua vu qua tung thang trong giai doan 2017-2018 nhu the nao?
+-- Ket qua doi chieu: Dinh mua sam Black Friday 2017-11 dat 1,010,271.37 BRL (8,665 mon).
+SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS,
+       NON EMPTY DRILLDOWNMEMBER(
+           { [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2017],
+             [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018] },
+           { [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2017],
+             [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018] }
+       ) ON ROWS
 FROM [Olist DW];
 
 
@@ -126,40 +131,45 @@ FROM [Olist DW];
 -- PHAN 2: 2 CAU TRUY VAN NANG CAO (Q9 - Q10)
 -- ====================================================================================================
 
--- Q9 [ADVANCED 1 - TIME INTELLIGENCE TREN PHEU MARKETING]
--- Phan tich phieu tiep thi theo thang lien he, 2017-07 den 2018-05 (bo 2017-06 vi chi co 4 lead):
---   1. Lead Count, Won Leads va Ty le chuyen doi
---   2. MoM Lead Growth %: tang truong so lead so voi thang truoc (.PREVMEMBER)
---   3. 3M Moving Avg Leads: trung binh truot 3 thang (LASTPERIODS)
---   4. YTD Won Leads: so hop dong chot luy ke tu dau nam (PERIODSTODATE theo Contact Year)
---   5. Organic Share %: ty trong lead tu kenh organic_search trong thang (tuple cheo dimension)
--- Ket qua doi chieu: Ty le chuyen doi tang tu 0.84% (2017-07) len 14.49% (2018-02) roi giam con 9.98% (2018-05); YTD 2018 dat 781 hop dong; organic_search chiem 22.59% den 36.11% so lead moi thang
+-- Q9 [ADVANCED 1 - TIME INTELLIGENCE THEO THANG DAT HANG]
+-- Phan tich dong luc tang truong theo thang (2017-01 den 2018-08):
+--   1. Price: Doanh thu tung thang
+--   2. MoM Growth %: Tang truong so voi thang lien truoc (dung .PREVMEMBER; bo qua 2017-01 vi 2016-12 chi co 1 don 10.90 BRL)
+--   3. YoY Growth %: Tang truong cung ky nam truoc cho nam 2018 (dung PARALLELPERIOD theo Order Year)
+--   4. 3M Moving Avg: Trung binh truot 3 thang lam muot bien dong mua vu (dung LASTPERIODS(3, ...))
+--   5. YTD Revenue: Doanh thu luy ke tu dau nam den thang hien tai (dung PERIODSTODATE([Order Year], ...))
+-- Insight nghiep vu: Doanh thu 2018 tang truong YoY manh (+48.9% den +689.6%) so voi cung ky 2017.
 WITH
-MEMBER [Measures].[Conversion %] AS
-    IIF([Measures].[Lead Count] = 0, NULL, [Measures].[Won Leads] / [Measures].[Lead Count]),
-    FORMAT_STRING = "0.00%"
-MEMBER [Measures].[Prev Month Leads] AS
-    ([Dim Contact Date].[Contact Date Hierarchy].CURRENTMEMBER.PREVMEMBER, [Measures].[Lead Count])
-MEMBER [Measures].[MoM Lead Growth %] AS
-    IIF([Dim Contact Date].[Contact Date Hierarchy].CURRENTMEMBER IS [Dim Contact Date].[Contact Date Hierarchy].[Contact Month].&[201707]
-        OR ISEMPTY([Measures].[Prev Month Leads]) OR [Measures].[Prev Month Leads] = 0, NULL,
-        ([Measures].[Lead Count] - [Measures].[Prev Month Leads]) / [Measures].[Prev Month Leads]),
-    FORMAT_STRING = "0.00%"
-MEMBER [Measures].[3M Moving Avg Leads] AS
-    AVG(LASTPERIODS(3, [Dim Contact Date].[Contact Date Hierarchy].CURRENTMEMBER), [Measures].[Lead Count]),
-    FORMAT_STRING = "#,##0.0"
-MEMBER [Measures].[YTD Won Leads] AS
-    SUM(PERIODSTODATE([Dim Contact Date].[Contact Date Hierarchy].[Contact Year],
-                      [Dim Contact Date].[Contact Date Hierarchy].CURRENTMEMBER), [Measures].[Won Leads])
-MEMBER [Measures].[Organic Share %] AS
-    IIF([Measures].[Lead Count] = 0, NULL,
-        ([Dim Lead Origin].[Origin].&[organic_search], [Measures].[Lead Count]) / [Measures].[Lead Count]),
-    FORMAT_STRING = "0.00%"
-SELECT { [Measures].[Lead Count], [Measures].[Won Leads], [Measures].[Conversion %],
-         [Measures].[MoM Lead Growth %], [Measures].[3M Moving Avg Leads],
-         [Measures].[YTD Won Leads], [Measures].[Organic Share %] } ON COLUMNS,
-       { [Dim Contact Date].[Contact Date Hierarchy].[Contact Month].&[201707] :
-         [Dim Contact Date].[Contact Date Hierarchy].[Contact Month].&[201805] } ON ROWS
+MEMBER [Measures].[Prev Month Price] AS
+    ([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER.PREVMEMBER, [Measures].[Price])
+MEMBER [Measures].[MoM Growth %] AS
+    IIF([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER IS [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201701]
+        OR ISEMPTY([Measures].[Prev Month Price]) OR [Measures].[Prev Month Price] = 0,
+        NULL,
+        ([Measures].[Price] - [Measures].[Prev Month Price]) / [Measures].[Prev Month Price]),
+    FORMAT_STRING = "+0.00%;-0.00%;0.00%"
+MEMBER [Measures].[YoY Same Month Price] AS
+    IIF([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER.PARENT IS [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018],
+        (PARALLELPERIOD([Dim Order Date].[Order Date Hierarchy].[Order Year], 1, [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]),
+        NULL)
+MEMBER [Measures].[YoY Growth %] AS
+    IIF(ISEMPTY([Measures].[YoY Same Month Price]) OR [Measures].[YoY Same Month Price] = 0,
+        NULL,
+        ([Measures].[Price] - [Measures].[YoY Same Month Price]) / [Measures].[YoY Same Month Price]),
+    FORMAT_STRING = "+0.00%;-0.00%;0.00%"
+MEMBER [Measures].[3M Moving Avg] AS
+    AVG(LASTPERIODS(3, [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]),
+    FORMAT_STRING = "#,##0.00"
+MEMBER [Measures].[YTD Revenue] AS
+    SUM(PERIODSTODATE([Dim Order Date].[Order Date Hierarchy].[Order Year], [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]),
+    FORMAT_STRING = "#,##0.00"
+SELECT { [Measures].[Price],
+         [Measures].[MoM Growth %],
+         [Measures].[YoY Growth %],
+         [Measures].[3M Moving Avg],
+         [Measures].[YTD Revenue] } ON COLUMNS,
+       { [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201701] :
+         [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201808] } ON ROWS
 FROM [Olist DW];
 
 
