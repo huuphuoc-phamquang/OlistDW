@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Q01","Q02","Q03","Q04","Q05","Q06","Q07","Q08","Q09","Q10","DatabaseName","ServerName"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Q01
+ref table Q02
+ref table Q03
+ref table Q04
+ref table Q05
+ref table Q06
+ref table Q07
+ref table Q08
+ref table Q09
+ref table Q10
+

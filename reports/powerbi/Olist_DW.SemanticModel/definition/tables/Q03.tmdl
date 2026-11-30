@@ -1,0 +1,39 @@
+table Q03
+	lineageTag: 4a6b9c3b-3d42-7016-4c25-e0a1fcc80c6d
+
+	column Bang
+		dataType: string
+		lineageTag: 1afdea99-207d-dd12-5def-b1650be89c94
+		summarizeBy: none
+		sourceColumn: Bang
+
+	column Thanh_pho
+		dataType: string
+		lineageTag: ca6815db-6d06-605a-0ed6-586bc89beb9a
+		summarizeBy: none
+		sourceColumn: Thanh_pho
+
+	column Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 86572ea8-9579-8a62-c66d-3de135def7ce
+		summarizeBy: sum
+		sourceColumn: Price
+
+	column Items
+		dataType: int64
+		formatString: 0
+		lineageTag: 237d52ca-0a23-f465-99fa-98a8efc33c43
+		summarizeBy: sum
+		sourceColumn: Items
+
+	partition Q03 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS, DRILLDOWNLEVELTOP( { [Dim Location].[Location Hierarchy].[Geolocation State].&[SP], [Dim Location].[Location Hierarchy].[Geolocation State].&[RJ], [Dim Location].[Location Hierarchy].[Geolocation State].&[MG] }, 3, , [Measures].[Price] ) ON ROWS FROM [Olist DW]", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Bang", "Thanh_pho", "Price", "Items"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Bang", type text}, {"Thanh_pho", type text}, {"Price", type number}, {"Items", Int64.Type}})
+				in
+					Typed
+

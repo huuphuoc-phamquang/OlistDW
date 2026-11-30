@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "f620d37994a5b7d9b2b6",
+  "position": {
+    "x": 40,
+    "y": 30,
+    "z": 0,
+    "height": 640,
+    "width": 1200
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q05"
+                    }
+                  },
+                  "Property": "Bang"
+                }
+              },
+              "queryRef": "Q05.Bang",
+              "nativeQueryRef": "Bang"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q05"
+                    }
+                  },
+                  "Property": "Price"
+                }
+              },
+              "queryRef": "Q05.Price",
+              "nativeQueryRef": "Price"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q05"
+                    }
+                  },
+                  "Property": "Freight"
+                }
+              },
+              "queryRef": "Q05.Freight",
+              "nativeQueryRef": "Freight"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q05"
+                    }
+                  },
+                  "Property": "Items"
+                }
+              },
+              "queryRef": "Q05.Items",
+              "nativeQueryRef": "Items"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,33 @@
+table Q02
+	lineageTag: af94f5a0-b868-cd74-a27f-7314fbf27a65
+
+	column Nganh
+		dataType: string
+		lineageTag: a82cbcb3-2fde-4d01-d6bf-16a419d1b0c2
+		summarizeBy: none
+		sourceColumn: Nganh
+
+	column Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: fd31959c-25d4-b8c0-b359-fce8dbce2c77
+		summarizeBy: sum
+		sourceColumn: Price
+
+	column Items
+		dataType: int64
+		formatString: 0
+		lineageTag: f9467fc1-9d1a-8fde-8b3f-5127071a6d25
+		summarizeBy: sum
+		sourceColumn: Items
+
+	partition Q02 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS, TOPCOUNT( NONEMPTY([Dim Product].[Product Hierarchy].[Product Category Name].MEMBERS, [Measures].[Price]), 10, [Measures].[Price] ) ON ROWS FROM [Olist DW]", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Nganh", "Price", "Items"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Nganh", type text}, {"Price", type number}, {"Items", Int64.Type}})
+				in
+					Typed
+

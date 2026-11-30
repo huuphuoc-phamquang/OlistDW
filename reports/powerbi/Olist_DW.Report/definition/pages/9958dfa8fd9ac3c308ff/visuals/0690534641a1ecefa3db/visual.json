@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "0690534641a1ecefa3db",
+  "position": {
+    "x": 40,
+    "y": 30,
+    "z": 0,
+    "height": 640,
+    "width": 1200
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q07"
+                    }
+                  },
+                  "Property": "Kenh"
+                }
+              },
+              "queryRef": "Q07.Kenh",
+              "nativeQueryRef": "Kenh",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q07"
+                    }
+                  },
+                  "Property": "Nam"
+                }
+              },
+              "queryRef": "Q07.Nam",
+              "nativeQueryRef": "Nam",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Q07"
+                        }
+                      },
+                      "Property": "Lead"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Q07.Lead)",
+              "nativeQueryRef": "Sum of Lead"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

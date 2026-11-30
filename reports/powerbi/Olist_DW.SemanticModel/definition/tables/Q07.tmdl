@@ -1,0 +1,34 @@
+table Q07
+	lineageTag: fc28d253-e1b0-075a-a02a-19d3428f88d1
+
+	column Nam
+		dataType: string
+		lineageTag: 25b4503e-47b1-5058-97e7-b70035fa6c8d
+		summarizeBy: none
+		sourceColumn: Nam
+
+	column Kenh
+		dataType: string
+		lineageTag: c3be49a7-2908-8f28-ca6c-0d136b8132ff
+		summarizeBy: none
+		sourceColumn: Kenh
+
+	column Lead
+		dataType: int64
+		formatString: 0
+		lineageTag: df53d7ae-16c4-12d9-0021-45a5d71a336a
+		summarizeBy: sum
+		sourceColumn: Lead
+
+	partition Q07 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "SELECT NON EMPTY ORDER([Dim Lead Origin].[Origin].[Origin].MEMBERS, [Measures].[Lead Count], BDESC) ON COLUMNS, NON EMPTY [Dim Contact Date].[Contact Date Hierarchy].[Contact Year].MEMBERS ON ROWS FROM [Olist DW] WHERE ( [Measures].[Lead Count] )", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Nam", "organic_search", "paid_search", "social", "unknown", "direct_traffic", "email", "referral", "other", "display", "other_publicities"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Nam", type text}, {"organic_search", Int64.Type}, {"paid_search", Int64.Type}, {"social", Int64.Type}, {"unknown", Int64.Type}, {"direct_traffic", Int64.Type}, {"email", Int64.Type}, {"referral", Int64.Type}, {"other", Int64.Type}, {"display", Int64.Type}, {"other_publicities", Int64.Type}}),
+					Unpivoted = Table.UnpivotOtherColumns(Typed, {"Nam"}, "Kenh", "Lead"),
+					Retyped = Table.TransformColumnTypes(Unpivoted, {{"Kenh", type text}, {"Lead", Int64.Type}})
+				in
+					Retyped
+

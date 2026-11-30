@@ -1,0 +1,34 @@
+table Q06
+	lineageTag: f6298ab8-9b53-0198-b499-1e960d71e919
+
+	column Bang
+		dataType: string
+		lineageTag: 456ba560-99f6-c929-8d93-6118c5484fc5
+		summarizeBy: none
+		sourceColumn: Bang
+
+	column Hinh_thuc
+		dataType: string
+		lineageTag: cd14ea83-9503-f7c4-5d35-e4c0fdba3170
+		summarizeBy: none
+		sourceColumn: Hinh_thuc
+
+	column Gia_tri
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b90b9ca2-0198-c84f-41eb-b2be4370bb61
+		summarizeBy: sum
+		sourceColumn: Gia_tri
+
+	partition Q06 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "SELECT { [Dim Payment Type].[Payment Type].&[credit_card], [Dim Payment Type].[Payment Type].&[boleto] } ON COLUMNS, { [Dim Location].[Location Hierarchy].[Geolocation State].&[SP], [Dim Location].[Location Hierarchy].[Geolocation State].&[RJ], [Dim Location].[Location Hierarchy].[Geolocation State].&[MG] } ON ROWS FROM [Olist DW] WHERE ( [Measures].[Payment Value] )", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Bang", "credit_card", "boleto"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Bang", type text}, {"credit_card", type number}, {"boleto", type number}}),
+					Unpivoted = Table.UnpivotOtherColumns(Typed, {"Bang"}, "Hinh_thuc", "Gia_tri"),
+					Retyped = Table.TransformColumnTypes(Unpivoted, {{"Hinh_thuc", type text}, {"Gia_tri", type number}})
+				in
+					Retyped
+

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "889203e1cabf2564c68c",
+  "position": {
+    "x": 40,
+    "y": 30,
+    "z": 0,
+    "height": 640,
+    "width": 1200
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q06"
+                    }
+                  },
+                  "Property": "Hinh_thuc"
+                }
+              },
+              "queryRef": "Q06.Hinh_thuc",
+              "nativeQueryRef": "Hinh_thuc",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q06"
+                    }
+                  },
+                  "Property": "Bang"
+                }
+              },
+              "queryRef": "Q06.Bang",
+              "nativeQueryRef": "Bang",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Q06"
+                        }
+                      },
+                      "Property": "Gia_tri"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Q06.Gia_tri)",
+              "nativeQueryRef": "Sum of Gia_tri"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "fb4e81a8204e140deedc",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Q06"
+              }
+            },
+            "Property": "Bang"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "643892bc405df5fdfe22",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Q06"
+              }
+            },
+            "Property": "Hinh_thuc"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "f6ffc740ccfb41685aa5",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Q06"
+                  }
+                },
+                "Property": "Gia_tri"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+table Q08
+	lineageTag: 5a8671d5-3d6a-c4f5-1694-cb45180a7c87
+
+	column Kenh
+		dataType: string
+		lineageTag: 1352a252-fd6b-eccd-e1e0-9d4b5e79b55f
+		summarizeBy: none
+		sourceColumn: Kenh
+
+	column Lead_Count
+		dataType: int64
+		formatString: 0
+		lineageTag: 923b8097-c743-84a3-e76f-7059442312de
+		summarizeBy: sum
+		sourceColumn: Lead_Count
+
+	column Won_Leads
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a298105-f3ba-2b3a-74b8-dbe4ec981e66
+		summarizeBy: sum
+		sourceColumn: Won_Leads
+
+	column Ty_le_chuyen_doi
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 351834cd-279f-429f-1908-3b0e610c1c41
+		summarizeBy: none
+		sourceColumn: Ty_le_chuyen_doi
+
+	partition Q08 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "WITH MEMBER [Measures].[Ty Le Chuyen Doi] AS IIF([Measures].[Lead Count] = 0, NULL, [Measures].[Won Leads] / [Measures].[Lead Count]), FORMAT_STRING = ""0.00%"" SELECT { [Measures].[Lead Count], [Measures].[Won Leads], [Measures].[Ty Le Chuyen Doi] } ON COLUMNS, ORDER([Dim Lead Origin].[Origin].[Origin].MEMBERS, [Measures].[Lead Count], BDESC) ON ROWS FROM [Olist DW]", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Kenh", "Lead_Count", "Won_Leads", "Ty_le_chuyen_doi"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Kenh", type text}, {"Lead_Count", Int64.Type}, {"Won_Leads", Int64.Type}, {"Ty_le_chuyen_doi", type number}})
+				in
+					Typed
+

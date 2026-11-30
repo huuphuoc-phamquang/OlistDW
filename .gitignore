@@ -25,3 +25,6 @@ __pycache__/
 *.py[cod]
 .venv/
 .ipynb_checkpoints/
+
+# Cache cuc bo cua Power BI Desktop (du lieu da nap, cai dat may)
+.pbi/

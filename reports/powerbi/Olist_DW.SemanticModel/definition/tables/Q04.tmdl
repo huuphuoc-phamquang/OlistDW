@@ -1,0 +1,40 @@
+table Q04
+	lineageTag: a8040f64-ca7b-148b-601c-4a97b29c6a64
+
+	column Nam
+		dataType: string
+		lineageTag: 9b4fadb3-3a62-947c-8a7c-04a2db506c13
+		summarizeBy: none
+		sourceColumn: Nam
+
+	column Thang
+		dataType: string
+		lineageTag: d3a26503-f7fa-ad2f-a202-803af6eb3455
+		summarizeBy: none
+		sourceColumn: Thang
+
+	column Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: d6c3b417-d046-61b8-df49-82499b45545d
+		summarizeBy: sum
+		sourceColumn: Price
+
+	column Items
+		dataType: int64
+		formatString: 0
+		lineageTag: 75de83ad-ad7e-c7d6-4ca4-b57a9fec7518
+		summarizeBy: sum
+		sourceColumn: Items
+
+	partition Q04 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "SELECT { [Measures].[Price], [Measures].[Fact Order Items Count] } ON COLUMNS, NON EMPTY DRILLDOWNMEMBER( { [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2017], [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018] }, { [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2017], [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018] } ) ON ROWS FROM [Olist DW]", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Nam", "Thang", "Price", "Items"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Nam", type text}, {"Thang", type text}, {"Price", type number}, {"Items", Int64.Type}}),
+					Filtered = Table.SelectRows(Typed, each [Thang] <> null)
+				in
+					Filtered
+

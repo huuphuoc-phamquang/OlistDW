@@ -1,0 +1,121 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "47fdbcf3e0091a9153d4",
+  "position": {
+    "x": 40,
+    "y": 30,
+    "z": 0,
+    "height": 640,
+    "width": 1200
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q09"
+                    }
+                  },
+                  "Property": "Nam"
+                }
+              },
+              "queryRef": "Q09.Nam",
+              "nativeQueryRef": "Nam"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q09"
+                    }
+                  },
+                  "Property": "Thang"
+                }
+              },
+              "queryRef": "Q09.Thang",
+              "nativeQueryRef": "Thang"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q09"
+                    }
+                  },
+                  "Property": "Price"
+                }
+              },
+              "queryRef": "Q09.Price",
+              "nativeQueryRef": "Price"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q09"
+                    }
+                  },
+                  "Property": "MoM"
+                }
+              },
+              "queryRef": "Q09.MoM",
+              "nativeQueryRef": "MoM"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q09"
+                    }
+                  },
+                  "Property": "YoY"
+                }
+              },
+              "queryRef": "Q09.YoY",
+              "nativeQueryRef": "YoY"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q09"
+                    }
+                  },
+                  "Property": "TB_truot_3_thang"
+                }
+              },
+              "queryRef": "Q09.TB_truot_3_thang",
+              "nativeQueryRef": "TB_truot_3_thang"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q09"
+                    }
+                  },
+                  "Property": "YTD"
+                }
+              },
+              "queryRef": "Q09.YTD",
+              "nativeQueryRef": "YTD"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

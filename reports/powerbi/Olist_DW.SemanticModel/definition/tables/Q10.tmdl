@@ -1,0 +1,67 @@
+table Q10
+	lineageTag: 08bd1a05-f63c-876c-59bb-404a6921a4bb
+
+	column Bang
+		dataType: string
+		lineageTag: 62adb5cc-534f-33bf-ce79-971381f76bb8
+		summarizeBy: none
+		sourceColumn: Bang
+
+	column Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 7dbb1eec-9513-5d62-08a2-13f2d3bdec5a
+		summarizeBy: sum
+		sourceColumn: Price
+
+	column Ty_trong
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 917603a5-c1ef-ce84-efdb-4d9047c0b590
+		summarizeBy: none
+		sourceColumn: Ty_trong
+
+	column Luy_ke
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b5222c61-2aec-d5ff-b12e-069f34993310
+		summarizeBy: none
+		sourceColumn: Luy_ke
+
+	column Hang_ABC
+		dataType: string
+		lineageTag: 59252a79-1016-62cb-9449-3313cee047ba
+		summarizeBy: none
+		sourceColumn: Hang_ABC
+
+	column Ty_le_phi_ship
+		dataType: double
+		formatString: 0.00%
+		lineageTag: e77e1474-2f93-172d-f7b1-c2e659ffca0c
+		summarizeBy: none
+		sourceColumn: Ty_le_phi_ship
+
+	column Payment_Value
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: fc841fe7-a34a-dc51-c3d4-89182a62338e
+		summarizeBy: sum
+		sourceColumn: Payment_Value
+
+	column Chenh_lech
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 6a23426b-ca22-c220-f47f-6e279ae97795
+		summarizeBy: sum
+		sourceColumn: Chenh_lech
+
+	partition Q10 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "WITH SET [Ranked States] AS ORDER( NONEMPTY([Dim Location].[Location Hierarchy].[Geolocation State].MEMBERS, [Measures].[Price]), [Measures].[Price], BDESC ) MEMBER [Measures].[State Share %] AS IIF((ROOT([Dim Location]), [Measures].[Price]) = 0, NULL, [Measures].[Price] / (ROOT([Dim Location]), [Measures].[Price])), FORMAT_STRING = ""0.00%"" MEMBER [Measures].[Cumulative Price] AS SUM(HEAD([Ranked States], RANK([Dim Location].[Location Hierarchy].CURRENTMEMBER, [Ranked States])), [Measures].[Price]), FORMAT_STRING = ""#,##0.00"" MEMBER [Measures].[Cumulative Share %] AS [Measures].[Cumulative Price] / (ROOT([Dim Location]), [Measures].[Price]), FORMAT_STRING = ""0.00%"" MEMBER [Measures].[ABC Tier] AS IIF([Measures].[Cumulative Share %] <= 0.80, ""A (Top 80%)"", IIF([Measures].[Cumulative Share %] <= 0.95, ""B (80%-95%)"", ""C (Bottom 5%)"")) MEMBER [Measures].[Freight Ratio %] AS IIF([Measures].[Price] = 0, NULL, [Measures].[Freight Value] / [Measures].[Price]), FORMAT_STRING = ""0.00%"" MEMBER [Measures].[Payment vs Order Gap] AS [Measures].[Payment Value] - ([Measures].[Price] + [Measures].[Freight Value]), FORMAT_STRING = ""#,##0.00"" SELECT { [Measures].[Price], [Measures].[State Share %], [Measures].[Cumulative Share %], [Measures].[ABC Tier], [Measures].[Freight Ratio %], [Measures].[Payment Value], [Measures].[Payment vs Order Gap] } ON COLUMNS, [Ranked States] ON ROWS FROM [Olist DW]", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Bang", "Price", "Ty_trong", "Luy_ke", "Hang_ABC", "Ty_le_phi_ship", "Payment_Value", "Chenh_lech"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Bang", type text}, {"Price", type number}, {"Ty_trong", type number}, {"Luy_ke", type number}, {"Hang_ABC", type text}, {"Ty_le_phi_ship", type number}, {"Payment_Value", type number}, {"Chenh_lech", type number}})
+				in
+					Typed
+

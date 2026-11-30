@@ -1,0 +1,60 @@
+table Q09
+	lineageTag: bb939b33-47aa-1af7-8cd1-2bbf2a489ff4
+
+	column Nam
+		dataType: string
+		lineageTag: 5a814671-1a9c-7af4-c28a-1ef4111af4e1
+		summarizeBy: none
+		sourceColumn: Nam
+
+	column Thang
+		dataType: string
+		lineageTag: ca2079bd-9c4f-8f7e-7886-917b56875181
+		summarizeBy: none
+		sourceColumn: Thang
+
+	column Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: af3b8034-8292-e971-3dc0-0beb6d4b7cac
+		summarizeBy: sum
+		sourceColumn: Price
+
+	column MoM
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 6039bb49-493b-f26f-9e80-22f28e535b4a
+		summarizeBy: none
+		sourceColumn: MoM
+
+	column YoY
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b97c307d-a585-6474-a979-cab408f1e814
+		summarizeBy: none
+		sourceColumn: YoY
+
+	column TB_truot_3_thang
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 1719f74a-d61a-40c8-a075-fbee169be10e
+		summarizeBy: sum
+		sourceColumn: TB_truot_3_thang
+
+	column YTD
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: dd382bb7-a09e-a5db-1ab2-c28beb5764d1
+		summarizeBy: sum
+		sourceColumn: YTD
+
+	partition Q09 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "WITH MEMBER [Measures].[Prev Month Price] AS ([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER.PREVMEMBER, [Measures].[Price]) MEMBER [Measures].[MoM Growth %] AS IIF([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER IS [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201701] OR ISEMPTY([Measures].[Prev Month Price]) OR [Measures].[Prev Month Price] = 0, NULL, ([Measures].[Price] - [Measures].[Prev Month Price]) / [Measures].[Prev Month Price]), FORMAT_STRING = ""+0.00%;-0.00%;0.00%"" MEMBER [Measures].[YoY Same Month Price] AS IIF([Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER.PARENT IS [Dim Order Date].[Order Date Hierarchy].[Order Year].&[2018], (PARALLELPERIOD([Dim Order Date].[Order Date Hierarchy].[Order Year], 1, [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]), NULL) MEMBER [Measures].[YoY Growth %] AS IIF(ISEMPTY([Measures].[YoY Same Month Price]) OR [Measures].[YoY Same Month Price] = 0, NULL, ([Measures].[Price] - [Measures].[YoY Same Month Price]) / [Measures].[YoY Same Month Price]), FORMAT_STRING = ""+0.00%;-0.00%;0.00%"" MEMBER [Measures].[3M Moving Avg] AS AVG(LASTPERIODS(3, [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]), FORMAT_STRING = ""#,##0.00"" MEMBER [Measures].[YTD Revenue] AS SUM(PERIODSTODATE([Dim Order Date].[Order Date Hierarchy].[Order Year], [Dim Order Date].[Order Date Hierarchy].CURRENTMEMBER), [Measures].[Price]), FORMAT_STRING = ""#,##0.00"" SELECT { [Measures].[Price], [Measures].[MoM Growth %], [Measures].[YoY Growth %], [Measures].[3M Moving Avg], [Measures].[YTD Revenue] } ON COLUMNS, { [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201701] : [Dim Order Date].[Order Date Hierarchy].[Order Month].&[201808] } ON ROWS FROM [Olist DW]", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Nam", "Thang", "Price", "MoM", "YoY", "TB_truot_3_thang", "YTD"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Nam", type text}, {"Thang", type text}, {"Price", type number}, {"MoM", type number}, {"YoY", type number}, {"TB_truot_3_thang", type number}, {"YTD", type number}})
+				in
+					Typed
+

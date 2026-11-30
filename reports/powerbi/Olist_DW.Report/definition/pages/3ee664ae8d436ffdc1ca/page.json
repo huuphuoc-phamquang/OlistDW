@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "3ee664ae8d436ffdc1ca",
+  "displayName": "Q8 Kenh marketing (Roll-up, Chart)",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

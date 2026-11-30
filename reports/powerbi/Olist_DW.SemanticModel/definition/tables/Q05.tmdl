@@ -1,0 +1,40 @@
+table Q05
+	lineageTag: 76f8a1b5-8f7b-bdae-5c92-aa08befa3bcb
+
+	column Bang
+		dataType: string
+		lineageTag: e64564ca-c13b-46fc-b186-90bacb469296
+		summarizeBy: none
+		sourceColumn: Bang
+
+	column Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 263f83ee-ea1a-9237-7833-28776b5850c1
+		summarizeBy: sum
+		sourceColumn: Price
+
+	column Freight
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 04075fe6-b714-e7c4-96d0-503311f5cfc2
+		summarizeBy: sum
+		sourceColumn: Freight
+
+	column Items
+		dataType: int64
+		formatString: 0
+		lineageTag: d3759306-2e7b-17cc-21b1-894cb546b618
+		summarizeBy: sum
+		sourceColumn: Items
+
+	partition Q05 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "SELECT { [Measures].[Price], [Measures].[Freight Value], [Measures].[Fact Order Items Count] } ON COLUMNS, NON EMPTY TOPCOUNT([Dim Location].[Location Hierarchy].[Geolocation State].MEMBERS, 5, [Measures].[Price]) ON ROWS FROM [Olist DW] WHERE ( [Dim Product].[Product Hierarchy].[Product Category Name].&[beleza_saude] )", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Bang", "Price", "Freight", "Items"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Bang", type text}, {"Price", type number}, {"Freight", type number}, {"Items", Int64.Type}})
+				in
+					Typed
+

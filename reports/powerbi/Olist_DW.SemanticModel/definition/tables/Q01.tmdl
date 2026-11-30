@@ -1,0 +1,42 @@
+table Q01
+	lineageTag: 73d75b90-81d8-866d-255d-55d5b1e5a112
+
+	column Nam
+		dataType: string
+		lineageTag: 9d0102d2-dfc3-d60a-9d9d-addc65e0a509
+		summarizeBy: none
+		sourceColumn: Nam
+
+	column Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 7bd1b8d3-5a86-3f7b-bdbd-5135cf4ee40e
+		summarizeBy: sum
+		sourceColumn: Price
+
+	column Freight
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 208b0b91-9b9b-b65b-388c-a1b5144d5c23
+		summarizeBy: sum
+		sourceColumn: Freight
+
+	column Items
+		dataType: int64
+		formatString: 0
+		lineageTag: c5752433-f390-8727-f802-b16fec153a54
+		summarizeBy: sum
+		sourceColumn: Items
+
+	partition Q01 = m
+		mode: import
+		source =
+				let
+					Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "SELECT { [Measures].[Price], [Measures].[Freight Value], [Measures].[Fact Order Items Count] } ON COLUMNS, NON EMPTY [Dim Order Date].[Order Date Hierarchy].[Order Year].MEMBERS ON ROWS FROM [Olist DW]", Implementation = "2.0"]),
+					Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Nam", "Price", "Freight", "Items"}})),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Nam", type text}, {"Price", type number}, {"Freight", type number}, {"Items", Int64.Type}})
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+
