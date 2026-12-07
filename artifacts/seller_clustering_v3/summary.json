@@ -14,37 +14,56 @@
   ],
   "kmeans": {
     "k": 5,
-    "k_by_rule": 5,
-    "n_clusters": 5.0,
-    "noise_share": 0.0,
+    "n_clusters": 5,
     "silhouette": 0.16930417370614773,
     "davies_bouldin": 1.6033676724584116,
     "calinski_harabasz": 356.21635341473194,
-    "min_cluster_share": 0.10098637858149366
+    "min_cluster_share": 0.10098637858149366,
+    "seed_ari_min": 0.9855477553879102,
+    "seed_ari_mean": 0.9940004649583928
+  },
+  "hierarchical": {
+    "linkage": "ward",
+    "k": 5,
+    "cophenetic": 0.34184765864046796,
+    "n_clusters": 5,
+    "silhouette": 0.12910122406440744,
+    "davies_bouldin": 1.8001744030034785,
+    "calinski_harabasz": 284.7773330583453,
+    "min_cluster_share": 0.03757632691404415
   },
   "gmm": {
     "covariance": "full",
-    "k": 7,
-    "n_clusters": 7.0,
-    "noise_share": 0.0,
-    "silhouette": 0.028250390962913687,
-    "davies_bouldin": 2.730722495876537,
-    "calinski_harabasz": 147.6608409035596,
-    "min_cluster_share": 0.06200093940817285
+    "k": 5,
+    "bic": 39749.9477100665,
+    "aic": 37886.686588316545,
+    "median_max_proba": 0.9981814365871506,
+    "low_conf_share_lt_0_6": 0.04650070455612964,
+    "n_clusters": 5,
+    "silhouette": 0.05654888613384428,
+    "davies_bouldin": 2.5805388290231583,
+    "calinski_harabasz": 167.56157472232732,
+    "min_cluster_share": 0.06387975575387506
   },
-  "dbscan": {
-    "eps": 2.368392300698352,
-    "min_samples": 20,
-    "n_clusters": 1.0,
-    "noise_share": 0.05119774542038513,
-    "silhouette": NaN,
-    "davies_bouldin": NaN,
-    "calinski_harabasz": NaN,
-    "min_cluster_share": NaN
+  "ari_matrix": {
+    "K-Means k=5": {
+      "K-Means k=5": 1.0,
+      "Ward k=5": 0.47294329570101507,
+      "GMM full k=5": 0.2569554905638461
+    },
+    "Ward k=5": {
+      "K-Means k=5": 0.47294329570101507,
+      "Ward k=5": 1.0,
+      "GMM full k=5": 0.22429452636258035
+    },
+    "GMM full k=5": {
+      "K-Means k=5": 0.2569554905638461,
+      "Ward k=5": 0.22429452636258035,
+      "GMM full k=5": 1.0
+    }
   },
   "pca_explained_variance": [
     0.25944017286283405,
     0.1834504362395363
-  ],
-  "kmeans_seed_ari_min": 0.9855477553879102
+  ]
 }

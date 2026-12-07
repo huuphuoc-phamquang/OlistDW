@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
   "name": "6728b155e84b462fbea8",
-  "displayName": "Q9 Time intelligence (Nang cao, Table)",
+  "displayName": "Q9 Time intelligence (Group by, Table)",
   "displayOption": "FitToPage",
   "height": 720,
   "width": 1280

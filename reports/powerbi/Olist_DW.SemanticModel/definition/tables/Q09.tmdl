@@ -57,4 +57,3 @@ table Q09
 					Typed = Table.TransformColumnTypes(Renamed, {{"Nam", type text}, {"Thang", type text}, {"Price", type number}, {"MoM", type number}, {"YoY", type number}, {"TB_truot_3_thang", type number}, {"YTD", type number}})
 				in
 					Typed
-

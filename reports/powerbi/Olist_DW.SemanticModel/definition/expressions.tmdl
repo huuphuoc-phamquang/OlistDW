@@ -1,10 +1,5 @@
-expression DatabaseName = "SSAS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-	lineageTag: 36b17f18-ac01-30e5-947b-9d7934389ab9
-
-	annotation PBI_ResultType = Text
-
 expression ServerName = "DESKTOP-AJ19VOT\SSAS_ENT" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 2688f751-ede6-d89a-0f54-bc3b3752f4fd
 
-	annotation PBI_ResultType = Text
-
+expression DatabaseName = "SSAS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 36b17f18-ac01-30e5-947b-9d7934389ab9

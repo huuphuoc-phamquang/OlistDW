@@ -37,4 +37,3 @@ table Q08
 					Typed = Table.TransformColumnTypes(Renamed, {{"Kenh", type text}, {"Lead_Count", Int64.Type}, {"Won_Leads", Int64.Type}, {"Ty_le_chuyen_doi", type number}})
 				in
 					Typed
-

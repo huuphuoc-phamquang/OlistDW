@@ -1,4 +1,0 @@
-SELECT NON EMPTY ORDER([Dim Lead Origin].[Origin].[Origin].MEMBERS, [Measures].[Lead Count], BDESC) ON COLUMNS,
-       NON EMPTY [Dim Contact Date].[Contact Date Hierarchy].[Contact Year].MEMBERS ON ROWS
-FROM [Olist DW]
-WHERE ( [Measures].[Lead Count] )

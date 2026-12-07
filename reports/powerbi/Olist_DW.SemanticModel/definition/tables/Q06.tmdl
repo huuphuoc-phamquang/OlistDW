@@ -31,4 +31,3 @@ table Q06
 					Retyped = Table.TransformColumnTypes(Unpivoted, {{"Hinh_thuc", type text}, {"Gia_tri", type number}})
 				in
 					Retyped
-

@@ -1,4 +1,4 @@
-"""Generate the Power BI project reports/powerbi/Olist_DW.pbip from ssas/mdx/powerbi/Q01..Q10.mdx.
+"""Generate the 5-report Power BI project reports/powerbi/Olist_DW.pbip from ssas/mdx/powerbi/ (Q02, Q03, Q06, Q08, Q09).
 
 Run from the repo root:  python reports/powerbi/build_pbip.py
 Open Olist_DW.pbip in Power BI Desktop, set the ServerName / DatabaseName parameters if needed, then Refresh.
@@ -17,31 +17,20 @@ SERVER, DATABASE = r"DESKTOP-AJ19VOT\SSAS_ENT", "SSAS"
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 RPT = SCHEMA + "item/report/definition/"
 
+# 5 selected reports: 2 with Group By (Q03, Q09) and all 3 visual types (Table, Matrix, Chart)
 # column kinds: t = text, n = decimal, i = whole number, p = percentage
 Q = [
-    dict(t="Q01", page="Q1 Doanh thu theo nam (Roll-up, Table)", cols=[("Nam", "t"), ("Price", "n"), ("Freight", "n"), ("Items", "i")],
-         visual=("table", ["Nam", "Price", "Freight", "Items"])),
     dict(t="Q02", page="Q2 Top 10 nganh hang (Roll-up, Chart)", cols=[("Nganh", "t"), ("Price", "n"), ("Items", "i")],
          visual=("column", "Nganh", ["Price"])),
-    dict(t="Q03", page="Q3 Bang va thanh pho (Drill-down, Table)", cols=[("Bang", "t"), ("Thanh_pho", "t"), ("Price", "n"), ("Items", "i")],
+    dict(t="Q03", page="Q3 Bang - Thanh pho (Group by, Table)", cols=[("Bang", "t"), ("Thanh_pho", "t"), ("Price", "n"), ("Items", "i")],
          visual=("table", ["Bang", "Thanh_pho", "Price", "Items"])),
-    dict(t="Q04", page="Q4 Doanh thu theo thang (Drill-down, Chart)", cols=[("Nam", "t"), ("Thang", "t"), ("Price", "n"), ("Items", "i")],
-         keep="Thang", visual=("line", "Thang", ["Price"])),
-    dict(t="Q05", page="Q5 Nganh beleza_saude top 5 bang (Slice, Table)", cols=[("Bang", "t"), ("Price", "n"), ("Freight", "n"), ("Items", "i")],
-         visual=("table", ["Bang", "Price", "Freight", "Items"])),
-    dict(t="Q06", page="Q6 Thanh toan x bang (Dice, Matrix)", cols=[("Bang", "t"), ("credit_card", "n"), ("boleto", "n")],
+    dict(t="Q06", page="Q6 Thanh toan x Bang (Dice, Matrix)", cols=[("Bang", "t"), ("credit_card", "n"), ("boleto", "n")],
          unpivot=("Bang", "Hinh_thuc", "Gia_tri"), visual=("matrix", "Bang", "Hinh_thuc", "Gia_tri")),
-    dict(t="Q07", page="Q7 Kenh x nam (Pivot, Matrix)",
-         cols=[("Nam", "t")] + [(c, "i") for c in ["organic_search", "paid_search", "social", "unknown", "direct_traffic", "email", "referral", "other", "display", "other_publicities"]],
-         unpivot=("Nam", "Kenh", "Lead"), visual=("matrix", "Nam", "Kenh", "Lead")),
     dict(t="Q08", page="Q8 Kenh marketing (Roll-up, Chart)", cols=[("Kenh", "t"), ("Lead_Count", "i"), ("Won_Leads", "i"), ("Ty_le_chuyen_doi", "p")],
          visual=("combo", "Kenh", ["Lead_Count", "Won_Leads"], ["Ty_le_chuyen_doi"])),
-    dict(t="Q09", page="Q9 Time intelligence (Nang cao, Table)",
+    dict(t="Q09", page="Q9 Time intelligence (Group by, Table)",
          cols=[("Nam", "t"), ("Thang", "t"), ("Price", "n"), ("MoM", "p"), ("YoY", "p"), ("TB_truot_3_thang", "n"), ("YTD", "n")],
          visual=("table", ["Nam", "Thang", "Price", "MoM", "YoY", "TB_truot_3_thang", "YTD"])),
-    dict(t="Q10", page="Q10 Pareto ABC (Nang cao, Table)",
-         cols=[("Bang", "t"), ("Price", "n"), ("Ty_trong", "p"), ("Luy_ke", "p"), ("Hang_ABC", "t"), ("Ty_le_phi_ship", "p"), ("Payment_Value", "n"), ("Chenh_lech", "n")],
-         visual=("table", ["Bang", "Price", "Ty_trong", "Luy_ke", "Hang_ABC", "Ty_le_phi_ship", "Payment_Value", "Chenh_lech"])),
 ]
 
 M_TYPE = {"t": "type text", "n": "type number", "i": "Int64.Type", "p": "type number"}
@@ -66,8 +55,8 @@ def wjson(path, obj):
     write(path, json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
 
 
-def mdx_one_line(i):
-    text = (MDX / f"Q{i:02d}.mdx").read_text(encoding="utf-8-sig")
+def mdx_one_line(tag):
+    text = (MDX / f"{tag}.mdx").read_text(encoding="utf-8-sig")
     return " ".join(line.strip() for line in text.splitlines() if line.strip()).replace('"', '""')
 
 
@@ -78,11 +67,11 @@ def table_columns(q):
     return [c for c in q["cols"] if c[0] == keep] + [(a, "t"), (b, "n" if q["t"] == "Q06" else "i")]
 
 
-def m_query(i, q):
+def m_query(q):
     names = ", ".join(f'"{c}"' for c, _ in q["cols"])
     types = ", ".join(f'{{"{c}", {M_TYPE[k]}}}' for c, k in q["cols"])
     steps = [
-        f'Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "{mdx_one_line(i)}", Implementation = "2.0"])',
+        f'Source = AnalysisServices.Database(ServerName, DatabaseName, [Query = "{mdx_one_line(q["t"])}", Implementation = "2.0"])',
         f"Renamed = Table.RenameColumns(Source, List.Zip({{Table.ColumnNames(Source), {{{names}}}}}))",
         f"Typed = Table.TransformColumnTypes(Renamed, {{{types}}})",
     ]
@@ -100,7 +89,7 @@ def m_query(i, q):
     return f"\t\t\t\tlet\n{body}\n\t\t\t\tin\n\t\t\t\t\t{last}"
 
 
-def table_tmdl(i, q):
+def table_tmdl(q):
     t = q["t"]
     lines = [f"table {t}", f"\tlineageTag: {guid('table' + t)}", ""]
     for c, k in table_columns(q):
@@ -109,7 +98,7 @@ def table_tmdl(i, q):
         if fmt:
             lines.append(f"\t\tformatString: {fmt}")
         lines += [f"\t\tlineageTag: {guid(t + c)}", f"\t\tsummarizeBy: {summ}", f"\t\tsourceColumn: {c}", ""]
-    lines += [f"\tpartition {t} = m", "\t\tmode: import", "\t\tsource =", m_query(i, q), ""]
+    lines += [f"\tpartition {t} = m", "\t\tmode: import", "\t\tsource =", m_query(q), ""]
     return "\n".join(lines)
 
 
@@ -124,8 +113,8 @@ def model_files():
     write(d / "definition/expressions.tmdl",
           f'expression ServerName = "{SERVER}" {meta}\n\tlineageTag: {guid("ServerName")}\n\n'
           f'expression DatabaseName = "{DATABASE}" {meta}\n\tlineageTag: {guid("DatabaseName")}\n')
-    for i, q in enumerate(Q, 1):
-        write(d / f"definition/tables/{q['t']}.tmdl", table_tmdl(i, q))
+    for q in Q:
+        write(d / f"definition/tables/{q['t']}.tmdl", table_tmdl(q))
 
 
 # ---- report -------------------------------------------------------------

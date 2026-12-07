@@ -36,4 +36,3 @@ table Q03
 					Typed = Table.TransformColumnTypes(Renamed, {{"Bang", type text}, {"Thanh_pho", type text}, {"Price", type number}, {"Items", Int64.Type}})
 				in
 					Typed
-

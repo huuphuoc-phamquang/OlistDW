@@ -1,3 +1,0 @@
-SELECT { [Measures].[Price], [Measures].[Freight Value], [Measures].[Fact Order Items Count] } ON COLUMNS,
-       NON EMPTY [Dim Order Date].[Order Date Hierarchy].[Order Year].MEMBERS ON ROWS
-FROM [Olist DW]
