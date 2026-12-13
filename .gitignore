@@ -1,31 +1,13 @@
-# Dữ liệu (347 MB): olist.sqlite 118 MB vượt giới hạn 100 MB của GitHub.
-# Tải lại từ Kaggle, phần processed sinh ra bằng notebooks/olist_preprocessing.ipynb
-data/
-
-# Sản phẩm biên dịch LaTeX
-*.aux
-*.log
-*.out
-*.toc
-*.lof
-*.lot
-*.fls
-*.fdb_latexmk
-*.synctex.gz
-
-# Build output của Visual Studio / SSAS / SSIS
+# Visual Studio (SSIS, SSAS)
+.vs/
 bin/
 obj/
-.vs/
-*.dwproj.user
-*.dtproj.user
+*.user
 
-# Python cache and local environments
-__pycache__/
-*.py[cod]
-.venv/
-.ipynb_checkpoints/
-.pytest_cache/
+# Power BI: cache dữ liệu và cài đặt cục bộ
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
 
-# Cache cuc bo cua Power BI Desktop (du lieu da nap, cai dat may)
-.pbi/
+# Dữ liệu lớn và file tạm Office
+*.csv
+~$*
