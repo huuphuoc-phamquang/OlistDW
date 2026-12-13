@@ -85,5 +85,12 @@ CREATE TABLE dbo.Fact_Sales (
     Delivery_Days           int           NOT NULL,
     Is_Late                 bit           NOT NULL,
     Ship_Distance_KM        decimal(18,2) NOT NULL,
-    Customer_Rating         decimal(18,2) NOT NULL
+    Customer_Rating         decimal(18,2) NOT NULL,
+    Order_Status             nvarchar(100) NULL,
+    Payment_Status           nvarchar(100) NULL,
+    Return_Status            nvarchar(100) NULL,
+    Return_Reason            nvarchar(100) NULL,
+    Coupon_Code              nvarchar(100) NULL,
+    Review_Sentiment         nvarchar(100) NULL,
+    Unit_Price_USD           decimal(18,2) NULL
 );

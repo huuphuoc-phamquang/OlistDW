@@ -314,7 +314,7 @@
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:MaximumWidth="100"
-              DTS:DataType="129"
+              DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="Payment_Status"
               DTS:DTSID="{FF7D0560-566B-4C6D-A5B2-36BD9F5EC78A}"
@@ -323,7 +323,7 @@
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:MaximumWidth="100"
-              DTS:DataType="129"
+              DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="Order_Status"
               DTS:DTSID="{E89B8F75-A76E-4556-AA94-47A1C76E7915}"
@@ -349,7 +349,7 @@
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:MaximumWidth="100"
-              DTS:DataType="129"
+              DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="Return_Status"
               DTS:DTSID="{0ECC927F-D0F2-4C55-B65E-056BA48411C6}"
@@ -358,7 +358,7 @@
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:MaximumWidth="100"
-              DTS:DataType="129"
+              DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="Return_Reason"
               DTS:DTSID="{B9331C3A-574B-48DF-8263-C10E9F452897}"
@@ -394,7 +394,7 @@
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:MaximumWidth="100"
-              DTS:DataType="129"
+              DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="Coupon_Code"
               DTS:DTSID="{9097A4FD-A395-4694-8FAE-FC8EB90474B6}"
@@ -413,7 +413,7 @@
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:MaximumWidth="100"
-              DTS:DataType="129"
+              DTS:DataType="130"
               DTS:TextQualified="True"
               DTS:ObjectName="Review_Sentiment"
               DTS:DTSID="{194B8C0C-72E1-4603-9F40-A09CC4464376}"
@@ -1989,6 +1989,56 @@
                       cachedScale="2"
                       externalMetadataColumnId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Ship_Distance_KM]"
                       lineageId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Ship_Distance_KM]" />
+                    <inputColumn
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].Columns[Order_Status]"
+                      cachedName="Order_Status"
+                      lineageId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Order_Status]"
+                      externalMetadataColumnId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Order_Status]"
+                      cachedDataType="wstr"
+                      cachedLength="100" />
+                    <inputColumn
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].Columns[Payment_Status]"
+                      cachedName="Payment_Status"
+                      lineageId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Payment_Status]"
+                      externalMetadataColumnId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Payment_Status]"
+                      cachedDataType="wstr"
+                      cachedLength="100" />
+                    <inputColumn
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].Columns[Return_Status]"
+                      cachedName="Return_Status"
+                      lineageId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Return_Status]"
+                      externalMetadataColumnId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Return_Status]"
+                      cachedDataType="wstr"
+                      cachedLength="100" />
+                    <inputColumn
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].Columns[Return_Reason]"
+                      cachedName="Return_Reason"
+                      lineageId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Return_Reason]"
+                      externalMetadataColumnId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Return_Reason]"
+                      cachedDataType="wstr"
+                      cachedLength="100" />
+                    <inputColumn
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].Columns[Coupon_Code]"
+                      cachedName="Coupon_Code"
+                      lineageId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Coupon_Code]"
+                      externalMetadataColumnId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Coupon_Code]"
+                      cachedDataType="wstr"
+                      cachedLength="100" />
+                    <inputColumn
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].Columns[Review_Sentiment]"
+                      cachedName="Review_Sentiment"
+                      lineageId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Review_Sentiment]"
+                      externalMetadataColumnId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Review_Sentiment]"
+                      cachedDataType="wstr"
+                      cachedLength="100" />
+                    <inputColumn
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].Columns[Unit_Price_USD]"
+                      cachedName="Unit_Price_USD"
+                      lineageId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Unit_Price_USD]"
+                      externalMetadataColumnId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Unit_Price_USD]"
+                      cachedDataType="numeric"
+                      cachedPrecision="18"
+                      cachedScale="2" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">
@@ -2127,6 +2177,42 @@
                       refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Customer_Rating]"
                       dataType="numeric"
                       name="Customer_Rating"
+                      precision="18"
+                      scale="2" />
+                    <externalMetadataColumn
+                      name="Order_Status"
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Order_Status]"
+                      dataType="wstr"
+                      length="100" />
+                    <externalMetadataColumn
+                      name="Payment_Status"
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Payment_Status]"
+                      dataType="wstr"
+                      length="100" />
+                    <externalMetadataColumn
+                      name="Return_Status"
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Return_Status]"
+                      dataType="wstr"
+                      length="100" />
+                    <externalMetadataColumn
+                      name="Return_Reason"
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Return_Reason]"
+                      dataType="wstr"
+                      length="100" />
+                    <externalMetadataColumn
+                      name="Coupon_Code"
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Coupon_Code]"
+                      dataType="wstr"
+                      length="100" />
+                    <externalMetadataColumn
+                      name="Review_Sentiment"
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Review_Sentiment]"
+                      dataType="wstr"
+                      length="100" />
+                    <externalMetadataColumn
+                      name="Unit_Price_USD"
+                      refId="Package\Load DIM and FACT\Fact_Sales.Inputs[OLE DB Destination Input].ExternalColumns[Unit_Price_USD]"
+                      dataType="numeric"
                       precision="18"
                       scale="2" />
                   </externalMetadataColumns>
@@ -2804,8 +2890,7 @@
                     </outputColumn>
                     <outputColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Payment_Status]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       errorOrTruncationOperation="Conversion"
                       errorRowDisposition="FailComponent"
                       externalMetadataColumnId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Payment_Status]"
@@ -2826,8 +2911,7 @@
                     </outputColumn>
                     <outputColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Order_Status]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       errorOrTruncationOperation="Conversion"
                       errorRowDisposition="FailComponent"
                       externalMetadataColumnId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Order_Status]"
@@ -2889,8 +2973,7 @@
                     </outputColumn>
                     <outputColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Return_Status]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       errorOrTruncationOperation="Conversion"
                       errorRowDisposition="FailComponent"
                       externalMetadataColumnId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Return_Status]"
@@ -2911,8 +2994,7 @@
                     </outputColumn>
                     <outputColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Return_Reason]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       errorOrTruncationOperation="Conversion"
                       errorRowDisposition="FailComponent"
                       externalMetadataColumnId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Return_Reason]"
@@ -2997,8 +3079,7 @@
                     </outputColumn>
                     <outputColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Coupon_Code]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       errorOrTruncationOperation="Conversion"
                       errorRowDisposition="FailComponent"
                       externalMetadataColumnId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Coupon_Code]"
@@ -3041,8 +3122,7 @@
                     </outputColumn>
                     <outputColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].Columns[Review_Sentiment]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       errorOrTruncationOperation="Conversion"
                       errorRowDisposition="FailComponent"
                       externalMetadataColumnId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Review_Sentiment]"
@@ -3539,14 +3619,12 @@
                       name="Payment_Method" />
                     <externalMetadataColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Payment_Status]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       length="100"
                       name="Payment_Status" />
                     <externalMetadataColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Order_Status]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       length="100"
                       name="Order_Status" />
                     <externalMetadataColumn
@@ -3560,14 +3638,12 @@
                       name="Delivery_Days" />
                     <externalMetadataColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Return_Status]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       length="100"
                       name="Return_Status" />
                     <externalMetadataColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Return_Reason]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       length="100"
                       name="Return_Reason" />
                     <externalMetadataColumn
@@ -3588,8 +3664,7 @@
                       name="Coupon_Used" />
                     <externalMetadataColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Coupon_Code]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       length="100"
                       name="Coupon_Code" />
                     <externalMetadataColumn
@@ -3600,8 +3675,7 @@
                       scale="2" />
                     <externalMetadataColumn
                       refId="Package\Load DIM and FACT\FF_Ecommerce2026.Outputs[Flat File Source Output].ExternalColumns[Review_Sentiment]"
-                      codePage="65001"
-                      dataType="str"
+                      dataType="wstr"
                       length="100"
                       name="Review_Sentiment" />
                     <externalMetadataColumn
