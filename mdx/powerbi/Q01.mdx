@@ -1,0 +1,3 @@
+SELECT { [Measures].[Net Sales USD], [Measures].[Order Profit USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+       NON EMPTY [Dim Time].[Calendar].[Order Quarter].MEMBERS ON ROWS
+FROM [Ecommerce DW 2026]

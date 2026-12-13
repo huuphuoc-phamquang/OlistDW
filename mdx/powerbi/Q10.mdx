@@ -1,0 +1,4 @@
+SELECT FILTER([Dim Time].[Calendar].[Order Month].MEMBERS, [Measures].[Net Sales USD] > 9000000) ON COLUMNS,
+       NON EMPTY [Dim Geography].[Geography].[Customer Continent].MEMBERS ON ROWS
+FROM [Ecommerce DW 2026]
+WHERE ( [Measures].[Net Sales USD] )

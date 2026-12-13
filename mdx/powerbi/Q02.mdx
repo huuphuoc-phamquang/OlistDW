@@ -1,0 +1,7 @@
+SELECT { [Measures].[Net Sales USD], [Measures].[Profit Margin], [Measures].[Fact Sales Count] } ON COLUMNS,
+       TOPCOUNT(
+           NONEMPTY([Dim Product].[Category].[Product Category].MEMBERS, [Measures].[Net Sales USD]),
+           10,
+           [Measures].[Net Sales USD]
+       ) ON ROWS
+FROM [Ecommerce DW 2026]

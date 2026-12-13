@@ -1,0 +1,6 @@
+SELECT { [Measures].[Net Sales USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+       DRILLDOWNMEMBER(
+           [Dim Time].[Calendar].[Order Quarter].MEMBERS,
+           { [Dim Time].[Calendar].[Order Quarter].&[4]&[2026] }
+       ) ON ROWS
+FROM [Ecommerce DW 2026]

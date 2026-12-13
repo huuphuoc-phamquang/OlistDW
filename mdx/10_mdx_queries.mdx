@@ -1,0 +1,148 @@
+-- ====================================================================================================
+-- ECOMMERCE 2026 DATA WAREHOUSE (IS217) - BO 10 TRUY VAN MDX
+-- Cube: [Ecommerce DW 2026] tren DESKTOP-AJ19VOT\SSAS_ENT, database EcommerceDW_2026_ssas
+-- Cau truc bo truy van (10 cau co ban, khong dung truy van nang cao):
+--   - Roll-up: Q1, Q2, Q8        - Drill-down: Q3, Q4
+--   - Slice: Q5                  - Dice: Q6                  - Pivot: Q7
+--   - Loc dong theo dieu kien: Q9 (FILTER tren ON ROWS)
+--   - Loc cot theo dieu kien: Q10 (FILTER tren ON COLUMNS)
+-- Huong dan thuc thi trong SSMS: Boi den TUNG CAU (tu dau den dau ';') roi nhan F5.
+-- ====================================================================================================
+
+
+-- Q1 [ROLL-UP | Dim Time]
+-- Doanh thu, loi nhuan va so don theo tung quy nam 2026
+-- Business Question: Doanh thu cua san tang truong ra sao qua 4 quy?
+-- Ket qua doi chieu (chay tren cube 13/12/2026):
+--   Q1: Net Sales = 20,099,147.09 | Profit = 5,834,844.33 | Don = 37,996
+--   Q2: Net Sales = 24,332,129.62 | Profit = 6,978,930.41 | Don = 45,926
+--   Q3: Net Sales = 27,569,830.31 | Profit = 7,936,573.78 | Don = 52,325
+--   Q4: Net Sales = 33,737,982.32 | Profit = 9,743,745.10 | Don = 63,753
+--   Doanh thu Q4 gap 1.68 lan Q1.
+SELECT { [Measures].[Net Sales USD], [Measures].[Order Profit USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+       NON EMPTY [Dim Time].[Calendar].[Order Quarter].MEMBERS ON ROWS
+FROM [Ecommerce DW 2026];
+
+
+-- Q2 [ROLL-UP | Dim Product]
+-- Top 10 nganh hang co doanh thu cao nhat kem bien loi nhuan
+-- Business Question: Nganh hang nao mang lai doanh thu va bien loi nhuan cao nhat?
+-- Ket qua doi chieu (Top 3):
+--   1. Electronics: 28,535,620.09 | Margin 30.7% | 20,577 don
+--   2. Mobile Phones: 24,628,033.91 | Margin 31.8% | 17,254 don
+--   3. Computers & Accessories: 23,146,477.00 | Margin 30.1% | 16,571 don
+--   Nhom cong nghe co margin ~30%, cac nhom tieu dung (Beauty, Sports, Books) chi ~15%.
+SELECT { [Measures].[Net Sales USD], [Measures].[Profit Margin], [Measures].[Fact Sales Count] } ON COLUMNS,
+       TOPCOUNT(
+           NONEMPTY([Dim Product].[Category].[Product Category].MEMBERS, [Measures].[Net Sales USD]),
+           10,
+           [Measures].[Net Sales USD]
+       ) ON ROWS
+FROM [Ecommerce DW 2026];
+
+
+-- Q3 [DRILL-DOWN | Dim Geography]
+-- Tu 2 chau luc lon nhat (Europe, Asia) khoan xuong Top 3 quoc gia co doanh thu cao nhat moi chau
+-- Business Question: O 2 thi truong lon nhat, quoc gia nao dong gop nhieu nhat?
+-- Ket qua doi chieu:
+--   Europe (39,273,027.14): Switzerland (2,208,315.89), Czech Republic (2,192,459.22), Netherlands (2,155,370.69)
+--   Asia (37,183,633.65): Pakistan (2,219,518.37), Turkey (2,181,552.53), United Arab Emirates (2,152,554.46)
+SELECT { [Measures].[Net Sales USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+       DRILLDOWNLEVELTOP(
+           { [Dim Geography].[Geography].[Customer Continent].&[Europe],
+             [Dim Geography].[Geography].[Customer Continent].&[Asia] },
+           3,
+           ,
+           [Measures].[Net Sales USD]
+       ) ON ROWS
+FROM [Ecommerce DW 2026];
+
+
+-- Q4 [DRILL-DOWN | Dim Time]
+-- Khoan quy 4 (quy cao diem) xuong tung thang
+-- Business Question: Trong quy cao diem, thang nao ban chay nhat?
+-- Ket qua doi chieu: Thang 10 = 10,770,202.06 | Thang 11 = 11,621,515.53 (dinh, 21,790 don) | Thang 12 = 11,346,264.73
+SELECT { [Measures].[Net Sales USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+       DRILLDOWNMEMBER(
+           [Dim Time].[Calendar].[Order Quarter].MEMBERS,
+           { [Dim Time].[Calendar].[Order Quarter].&[4]&[2026] }
+       ) ON ROWS
+FROM [Ecommerce DW 2026];
+
+
+-- Q5 [SLICE | Fact Sales (Order Status) + Dim Shipping]
+-- Cat lat cac don da giao (Delivered), so sanh ty le giao tre va diem danh gia theo phuong thuc van chuyen
+-- Business Question: Phuong thuc van chuyen nao hay giao tre, va giao tre anh huong diem danh gia the nao?
+-- Ket qua doi chieu (140,112 don Delivered):
+--   Same Day: Late 0.0% | Rating 4.25      Economy: Late 14.1% | Rating 4.13
+--   International: Late 15.9% | Rating 4.07   Standard: Late 19.8% | Rating 4.08
+--   Express: Late 33.2% | Rating 3.97  -> ty le tre cao nhat, diem danh gia thap nhat
+SELECT { [Measures].[Fact Sales Count], [Measures].[Late Rate], [Measures].[Avg Delivery Days], [Measures].[Avg Rating] } ON COLUMNS,
+       [Dim Shipping].[Shipping Method].[Shipping Method].MEMBERS ON ROWS
+FROM [Ecommerce DW 2026]
+WHERE ( [Fact Sales].[Order Status].&[Delivered] );
+
+
+-- Q6 [DICE | Dim Geography x Dim Product x Dim Time]
+-- Khoi con: (Europe, Asia) x (Electronics, Mobile Phones) x (Quy 1, Quy 2)
+-- Business Question: Nhom cong nghe o 2 thi truong lon bien dong the nao giua nua dau nam?
+-- Ket qua doi chieu (8 dong): quy 2 ban nhieu hon quy 1 o ca 4 to hop;
+--   Europe - Mobile Phones: Q1 = 1,712,124.54 (Late 23.7%) -> Q2 = 2,215,710.29 (Late 19.7%)
+--   Europe - Electronics:   Q1 = 1,947,981.99 -> Q2 = 2,436,359.58
+SELECT { [Measures].[Fact Sales Count], [Measures].[Net Sales USD], [Measures].[Late Rate] } ON COLUMNS,
+       NON EMPTY
+       { [Dim Geography].[Geography].[Customer Continent].&[Asia],
+         [Dim Geography].[Geography].[Customer Continent].&[Europe] }
+     * { [Dim Product].[Category].[Product Category].&[Electronics],
+         [Dim Product].[Category].[Product Category].&[Mobile Phones] }
+     * { [Dim Time].[Calendar].[Order Quarter].&[1]&[2026],
+         [Dim Time].[Calendar].[Order Quarter].&[2]&[2026] } ON ROWS
+FROM [Ecommerce DW 2026];
+
+
+-- Q7 [PIVOT | Dim Payment x Dim Geography]
+-- Doanh thu theo phuong thuc thanh toan (hang) va chau luc (cot); xoay truc bang cach doi ON ROWS / ON COLUMNS
+-- Business Question: Khach hang tung chau luc chuong phuong thuc thanh toan nao?
+-- Ket qua doi chieu: Credit Card dan dau moi chau (Europe 9,966,398.18; Asia 8,591,459.29);
+--   Cash on Delivery o Europe (1,947,274.46) thap hon han Asia (3,343,095.10).
+SELECT NON EMPTY [Dim Geography].[Geography].[Customer Continent].MEMBERS ON COLUMNS,
+       NON EMPTY [Dim Payment].[Payment Method].[Payment Method].MEMBERS ON ROWS
+FROM [Ecommerce DW 2026]
+WHERE ( [Measures].[Net Sales USD] );
+
+
+-- Q8 [ROLL-UP | Dim Seller]
+-- Gop tu cap seller len cap quoc gia kho: so don, doanh thu, ty le giao tre, diem danh gia
+-- Luu y: Seller la du lieu mo phong theo dac trung data mining (xem gen_seller_2026.py)
+-- Business Question: Kho seller o quoc gia nao van hanh tot / kem nhat?
+-- Ket qua doi chieu (11 quoc gia kho, sap theo so don):
+--   Tot nhat: United Kingdom (Late 10.9% | Rating 4.00), India (Late 13.0% | Rating 3.91)
+--   Kem nhat: Australia (Late 27.7% | Rating 3.50), Netherlands (32,832 don, Late 24.2% | Rating 3.63)
+SELECT { [Measures].[Fact Sales Count], [Measures].[Net Sales USD], [Measures].[Late Rate], [Measures].[Avg Rating] } ON COLUMNS,
+       ORDER([Dim Seller].[Seller Location].[Seller Country].MEMBERS, [Measures].[Fact Sales Count], BDESC) ON ROWS
+FROM [Ecommerce DW 2026];
+
+
+-- Q9 [LOC DONG | Dim Geography]
+-- Chi giu cac quoc gia khach hang co ty le giao tre tren 21%, sap xep giam dan
+-- Business Question: Thi truong nao dang bi giao tre nhieu nhat, can uu tien cai thien van chuyen?
+-- Ket qua doi chieu (8 quoc gia qua dieu kien):
+--   Kenya 21.8% | Denmark 21.7% | Portugal 21.5% | Australia 21.3% | Indonesia 21.2%
+--   Norway 21.1% | Switzerland 21.1% | Ireland 21.0%
+SELECT { [Measures].[Late Rate], [Measures].[Fact Sales Count], [Measures].[Net Sales USD] } ON COLUMNS,
+       ORDER(
+           FILTER([Dim Geography].[Geography].[Customer Country].MEMBERS, [Measures].[Late Rate] > 0.21),
+           [Measures].[Late Rate], BDESC
+       ) ON ROWS
+FROM [Ecommerce DW 2026];
+
+
+-- Q10 [LOC COT | Dim Time x Dim Geography]
+-- Chi giu cac thang (cot) co doanh thu tren 9 trieu USD, xem doanh thu tung chau luc trong cac thang do
+-- Business Question: Nhung thang cao diem la thang nao, chau luc nao dong gop nhieu nhat trong mua cao diem?
+-- Ket qua doi chieu (5 / 12 thang qua dieu kien): thang 8, 9, 10, 11, 12
+--   Europe dan dau moi thang cao diem (thang 11: 4,359,684.50), Asia thu hai (thang 12: 4,087,251.14)
+SELECT FILTER([Dim Time].[Calendar].[Order Month].MEMBERS, [Measures].[Net Sales USD] > 9000000) ON COLUMNS,
+       NON EMPTY [Dim Geography].[Geography].[Customer Continent].MEMBERS ON ROWS
+FROM [Ecommerce DW 2026]
+WHERE ( [Measures].[Net Sales USD] );

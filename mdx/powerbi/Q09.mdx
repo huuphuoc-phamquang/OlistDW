@@ -1,0 +1,6 @@
+SELECT { [Measures].[Late Rate], [Measures].[Fact Sales Count], [Measures].[Net Sales USD] } ON COLUMNS,
+       ORDER(
+           FILTER([Dim Geography].[Geography].[Customer Country].MEMBERS, [Measures].[Late Rate] > 0.21),
+           [Measures].[Late Rate], BDESC
+       ) ON ROWS
+FROM [Ecommerce DW 2026]

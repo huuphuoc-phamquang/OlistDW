@@ -1,0 +1,9 @@
+SELECT { [Measures].[Net Sales USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+       DRILLDOWNLEVELTOP(
+           { [Dim Geography].[Geography].[Customer Continent].&[Europe],
+             [Dim Geography].[Geography].[Customer Continent].&[Asia] },
+           3,
+           ,
+           [Measures].[Net Sales USD]
+       ) ON ROWS
+FROM [Ecommerce DW 2026]

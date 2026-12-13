@@ -1,0 +1,9 @@
+SELECT { [Measures].[Fact Sales Count], [Measures].[Net Sales USD], [Measures].[Late Rate] } ON COLUMNS,
+       NON EMPTY
+       { [Dim Geography].[Geography].[Customer Continent].&[Asia],
+         [Dim Geography].[Geography].[Customer Continent].&[Europe] }
+     * { [Dim Product].[Category].[Product Category].&[Electronics],
+         [Dim Product].[Category].[Product Category].&[Mobile Phones] }
+     * { [Dim Time].[Calendar].[Order Quarter].&[1]&[2026],
+         [Dim Time].[Calendar].[Order Quarter].&[2]&[2026] } ON ROWS
+FROM [Ecommerce DW 2026]
