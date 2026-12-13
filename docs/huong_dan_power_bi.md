@@ -24,7 +24,7 @@ Làm lại các bước sau cho từng câu.
 
 ## 2. Bảng 10 câu
 
-Bộ 10 câu chỉ gồm truy vấn cơ bản: Roll-up, Drill-down, Slice, Dice, Pivot, cùng lọc dòng (Q9) và lọc cột (Q10) theo điều kiện. Các câu có dấu ★ đã được dựng sẵn trong `../powerbi/Ecommerce_2026.pbip`; chúng đủ Table, Matrix, Chart và đều có group by.
+Bộ 10 câu chỉ gồm truy vấn cơ bản: Roll-up, Drill-down, Slice, Dice, Pivot, cùng lọc dòng (Q9) và lọc cột (Q10) theo điều kiện. Báo cáo trong `../powerbi/Ecommerce_2026.pbip` dùng 3 câu có dấu ★: Q2 (Table), Q3 (Matrix, group by châu lục), Q6 (Chart, group by ngành và quý). Excel dựng lại đúng 3 câu này bằng PivotTable nối cube.
 
 | Câu | Thao tác | Visual | Số để đối chiếu |
 |---|---|---|---|
@@ -32,12 +32,12 @@ Bộ 10 câu chỉ gồm truy vấn cơ bản: Roll-up, Drill-down, Slice, Dice,
 | ★ Q2 | Roll-up | Chart: cột là Net Sales, đường là Profit Margin (Line and clustered column) | Electronics: 28.535.620,09 và 30,7% |
 | ★ Q3 | Drill-down | Table hoặc Matrix (Rows: Chau_luc → Quoc_gia) | Europe: 39.273.027,14 |
 | Q4 | Drill-down | Chart cột theo tháng | Tháng 11: 11.621.515,53 |
-| ★ Q5 | Slice | Chart cột: Late Rate theo phương thức vận chuyển | Express: 33,2%, Same Day: 0% |
-| Q6 | Dice | Matrix (Rows: Chau_luc, Nganh; Columns: Quy) | Asia, Electronics, quý 1: 1.912.810,40 |
-| ★ Q7 | Pivot | Matrix (cần Unpivot, xem mục 4) | Credit Card, Europe: 9.966.398,18 |
+| Q5 | Slice | Chart cột: Late Rate theo phương thức vận chuyển | Express: 33,2%, Same Day: 0% |
+| ★ Q6 | Dice | Chart cột theo ngành, chia màu theo quý, kèm Matrix (Rows: Chau_luc, Nganh; Columns: Quy) | Asia, Electronics, quý 1: 1.912.810,40 |
+| Q7 | Pivot | Matrix (cần Unpivot, xem mục 4) | Credit Card, Europe: 9.966.398,18 |
 | Q8 | Roll-up | Table | UK: Late 10,9%, Australia: Late 27,7% |
-| ★ Q9 | Lọc dòng (FILTER trên hàng) | Chart thanh ngang: Late Rate theo quốc gia, kèm Table | 8 quốc gia, Kenya: 21,8% |
-| ★ Q10 | Lọc cột (FILTER trên cột) | Matrix: châu lục × tháng, kèm chart cột | 5 tháng T8 đến T12, Europe T11: 4.359.684,50 |
+| Q9 | Lọc dòng (FILTER trên hàng) | Chart thanh ngang: Late Rate theo quốc gia, kèm Table | 8 quốc gia, Kenya: 21,8% |
+| Q10 | Lọc cột (FILTER trên cột) | Matrix: châu lục × tháng, kèm chart cột | 5 tháng T8 đến T12, Europe T11: 4.359.684,50 |
 
 ## 3. Cột Power BI nhận được và tên nên đổi
 
