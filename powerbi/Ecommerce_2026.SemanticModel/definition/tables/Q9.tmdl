@@ -1,0 +1,58 @@
+table Q9
+	lineageTag: d5a7d387-0c10-446b-9cda-adb9c2c5a59c
+
+	column 'Net Sales USD'
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 0a6e996a-e06e-0e5d-a74e-a1d8694236d0
+		summarizeBy: sum
+		sourceColumn: Net Sales USD
+
+		annotation SummarizationSetBy = User
+
+	column Continent
+		dataType: string
+		lineageTag: 3d71b954-2e6e-3b50-029b-f365c8d305bc
+		summarizeBy: none
+		sourceColumn: Continent
+
+		annotation SummarizationSetBy = User
+
+	column Country
+		dataType: string
+		lineageTag: 4c900382-1b26-afd4-65d2-6b823453a23b
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	column 'Late Rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 6ad21c5f-aafb-95f5-b8a8-f0ae8b810f96
+		summarizeBy: none
+		sourceColumn: Late Rate
+
+		annotation SummarizationSetBy = User
+
+	column 'Fact Sales Count'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 079dbdb0-2f4b-1e98-f2b2-d16252892e73
+		summarizeBy: sum
+		sourceColumn: Fact Sales Count
+
+		annotation SummarizationSetBy = User
+
+	partition Q9 = m
+		mode: import
+		source =
+				let
+				    Source = AnalysisServices.Database("DESKTOP-AJ19VOT\SSAS_ENT", "EcommerceDW_2026_ssas", [Query="SELECT { [Measures].[Late Rate], [Measures].[Fact Sales Count], [Measures].[Net Sales USD] } ON COLUMNS,#(lf)       ORDER(#(lf)           FILTER([Dim Geography].[Geography].[Customer Country].MEMBERS, [Measures].[Late Rate] > 0.21),#(lf)           [Measures].[Late Rate], BDESC#(lf)       ) ON ROWS#(lf)FROM [Ecommerce DW 2026]", Implementation="2.0"]),
+				    Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Continent", "Country", "Late Rate", "Fact Sales Count", "Net Sales USD"}})),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Late Rate", type number}, {"Fact Sales Count", Int64.Type}, {"Net Sales USD", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

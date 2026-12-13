@@ -1,78 +1,107 @@
-# Hướng dẫn làm báo cáo Power BI từ 10 câu MDX
+# Hướng dẫn làm báo cáo Power BI từ 10 câu MDX (Ecommerce DW 2026)
 
-Yêu cầu của đề: ít nhất 3 report dạng Table, Matrix, Chart, ít nhất 2 report có group by, và **thực hiện cùng câu truy vấn như phần SSAS** trên Excel và Power BI. File Excel đã làm sẵn (`reports/olist_dw_excel_report.xlsx`, mỗi sheet là một câu). Power BI làm theo cách sau để dùng đúng cùng 10 câu MDX.
+Yêu cầu của đề: ít nhất 3 report gồm đủ Table, Matrix và Chart, ít nhất 2 report có group by, và dùng **cùng câu truy vấn như phần SSAS**. Vì vậy Power BI lấy dữ liệu bằng chính 10 câu MDX trong `../mdx/10_mdx_queries.mdx`. Bản dán sẵn (đã bỏ chú thích và dấu `;`) nằm ở `../mdx/powerbi/Q01.mdx` đến `Q10.mdx`.
 
-## 0. Cách nhanh: mở project có sẵn
+## 1. Nạp một câu MDX
 
-Thư mục `reports/powerbi/` có một project Power BI hoàn chỉnh (10 bảng nạp bằng 10 câu MDX, 10 trang báo cáo, mỗi trang một visual). Đã kiểm tra: file đúng schema chính thức của Microsoft, mô hình đọc được bằng TOM, và Power BI Desktop 2.160 mở được project (hiện đủ 10 trang và 10 bảng Q01 đến Q10).
+Làm lại các bước sau cho từng câu.
 
-1. Mở `reports/powerbi/Olist_DW.pbip` bằng Power BI Desktop.
-2. Nếu SSAS của bạn không phải `DESKTOP-AJ19VOT\SSAS_ENT` với database `SSAS`: **Transform data → Manage parameters**, sửa `ServerName` và `DatabaseName`.
-3. Bấm **Refresh**. Power BI sẽ hỏi **Native Database Query** cho từng câu MDX: bấm **Run** (10 lần, mỗi câu một lần). Nếu hỏi thông tin đăng nhập nguồn Analysis Services, chọn **Windows → Use my current credentials**.
-4. Xem từng trang, đối chiếu một con số với cột "Số để đối chiếu" ở mục 2.
-5. **File → Save as** để lưu thành `.pbix` nếu cần nộp một file duy nhất, chụp ảnh từng trang, rồi xuất PDF.
+1. Mở Power BI Desktop, chọn **Get data → More... → Database → SQL Server Analysis Services database → Connect**.
+2. Điền **Server** là `DESKTOP-AJ19VOT\SSAS_ENT` và **Database** là `EcommerceDW_2026_ssas`.
+3. Chọn **Import**. Không chọn Connect live, vì chế độ đó không cho dán MDX.
+4. Mở **MDX or DAX query (optional)**, dán toàn bộ nội dung file `Qxx.mdx` rồi bấm **OK**.
+5. Nếu được hỏi đăng nhập, chọn **Windows → Use my current credentials**. Nếu hiện hộp thoại **Native Database Query**, bấm **Run**.
+6. Khi bảng xem trước hiện ra, bấm **Transform Data**.
+7. Trong Power Query:
+   1. Đổi tên bảng thành `Q01`, `Q02`,... ở ô Name bên phải.
+   2. Đổi tên cột theo mục 3.
+   3. Đặt kiểu dữ liệu: cột số là Decimal Number, cột đếm là Whole Number, cột chữ là Text.
+8. Bấm **Close & Apply**.
+9. Dựng visual theo mục 2 và đặt tiêu đề có số câu, ví dụ "Q2 - Top 10 ngành hàng".
+10. So một con số trên visual với cột "Số để đối chiếu". Nếu lệch, kiểm tra lại xem đã dán đủ câu chưa.
 
-Sinh lại project sau khi sửa MDX: `python reports/powerbi/build_pbip.py` (chạy từ thư mục gốc repo). Nếu project không mở được hoặc hiển thị lạ, làm theo mục 1 bên dưới để tự dựng từng câu.
-
-## 1. Lấy dữ liệu bằng chính câu MDX
-
-Làm lại các bước này cho từng câu trong bảng ở mục 2.
-
-1. Power BI Desktop: **Get data → Analysis Services → Connect**.
-2. Server: tên instance SSAS trên máy của bạn (trên máy Phu0c là `DESKTOP-AJ19VOT\SSAS_ENT`). Database: `SSAS`.
-3. Chọn **Import** (không chọn Connect live, vì Connect live không cho dán MDX).
-4. Mở **Advanced options**, dán **toàn bộ nội dung** file `Qxx.mdx` vào ô *MDX or DAX query*. File nằm trong `ssas/mdx/powerbi/`, đã bỏ chú thích và dấu `;` cuối câu. Bấm OK.
-5. Cửa sổ xem trước hiện ra: bấm **Transform Data**.
-6. Đổi tên cột theo bảng "Cột Power BI nhận được và tên nên đổi" ở mục 2, đổi kiểu số cho các cột giá trị (Decimal Number hoặc Whole Number), rồi **Close & Apply**.
-7. Dựng visual theo cột "Visual", đặt tiêu đề có số câu (ví dụ "Q2 - Top 10 ngành hàng").
-8. Chụp ảnh từng bước (chọn nguồn, dán MDX, xem trước, Transform, thiết kế, kết quả) cho báo cáo.
-9. Xuất PDF: **File → Export → Export to PDF**.
-
-Sau khi import, so một con số với cột "Số để đối chiếu" ở mục 2. Nếu lệch thì kiểm tra xem đã dán đủ cả câu MDX chưa.
+Để báo cáo có đủ minh chứng, chụp ảnh các bước: chọn nguồn, dán MDX, xem trước, Transform, visual hoàn chỉnh. Lưu ảnh vào `../ssas/images/` như phần SSAS. Cuối cùng chọn **File → Save as** để lưu `.pbix` vào `../powerbi/`, rồi **File → Export → Export to PDF**.
 
 ## 2. Bảng 10 câu
 
-| Câu | File | Thao tác OLAP | Visual | Số để đối chiếu |
-|---|---|---|---|---|
-| Q1 | `Q01.mdx` | Roll-up | Table | 2017: Price 6.155.806,98 |
-| Q2 | `Q02.mdx` | Roll-up | Chart: cột, trục X là ngành, giá trị Price | beleza_saude: 1.258.681,34 |
-| Q3 | `Q03.mdx` | Drill-down | Table | sao paulo: 1.914.924,54 |
-| Q4 | `Q04.mdx` | Drill-down | Chart: cột hoặc đường theo tháng, giá trị Price | 2017-11: 1.010.271,37 |
-| Q5 | `Q05.mdx` | Slice | Table | SP: 462.305,22 |
-| Q6 | `Q06.mdx` | Dice | Matrix (xem mục 3) | SP, credit_card: 4.625.784,80 |
-| Q7 | `Q07.mdx` | Pivot | Matrix (xem mục 3) | 2018, organic_search: 1.736 |
-| Q8 | `Q08.mdx` | Roll-up + calculated member | Chart: cột Lead Count, đường tỷ lệ chuyển đổi | organic_search: 11,80% |
-| Q9 | `Q09.mdx` | Nâng cao (time intelligence) | Table | 2018-01: YoY +689,63% |
-| Q10 | `Q10.mdx` | Nâng cao (Pareto, đa Fact) | Table | SC: Cumulative 77,74% |
+Bộ 10 câu chỉ gồm truy vấn cơ bản: Roll-up, Drill-down, Slice, Dice, Pivot, cùng lọc dòng (Q9) và lọc cột (Q10) theo điều kiện. Các câu có dấu ★ đã được dựng sẵn trong `../powerbi/Ecommerce_2026.pbip`; chúng đủ Table, Matrix, Chart và đều có group by.
 
-Đề cần tối thiểu 3 loại Table, Matrix, Chart và 2 report có group by. Bảng trên có Table (Q1, Q3, Q5, Q9, Q10), Matrix (Q6, Q7), Chart (Q2, Q4, Q8). Mọi câu đều group by.
+| Câu | Thao tác | Visual | Số để đối chiếu |
+|---|---|---|---|
+| Q1 | Roll-up | Table | Quý 1: Net Sales 20.099.147,09 |
+| ★ Q2 | Roll-up | Chart: cột là Net Sales, đường là Profit Margin (Line and clustered column) | Electronics: 28.535.620,09 và 30,7% |
+| ★ Q3 | Drill-down | Table hoặc Matrix (Rows: Chau_luc → Quoc_gia) | Europe: 39.273.027,14 |
+| Q4 | Drill-down | Chart cột theo tháng | Tháng 11: 11.621.515,53 |
+| ★ Q5 | Slice | Chart cột: Late Rate theo phương thức vận chuyển | Express: 33,2%, Same Day: 0% |
+| Q6 | Dice | Matrix (Rows: Chau_luc, Nganh; Columns: Quy) | Asia, Electronics, quý 1: 1.912.810,40 |
+| ★ Q7 | Pivot | Matrix (cần Unpivot, xem mục 4) | Credit Card, Europe: 9.966.398,18 |
+| Q8 | Roll-up | Table | UK: Late 10,9%, Australia: Late 27,7% |
+| ★ Q9 | Lọc dòng (FILTER trên hàng) | Chart thanh ngang: Late Rate theo quốc gia, kèm Table | 8 quốc gia, Kenya: 21,8% |
+| ★ Q10 | Lọc cột (FILTER trên cột) | Matrix: châu lục × tháng, kèm chart cột | 5 tháng T8 đến T12, Europe T11: 4.359.684,50 |
 
-### Cột Power BI nhận được và tên nên đổi
+## 3. Cột Power BI nhận được và tên nên đổi
 
-Đây là tên cột lấy từ kết quả chạy thật của từng câu (cùng cơ chế mà Power BI dùng khi nhận câu MDX). Đổi tên theo đúng thứ tự cột.
+Power BI đặt tên cột dài theo dạng `[Dim ...].[...].[MEMBER_CAPTION]` hoặc `[Measures].[...]`. Danh sách dưới lấy từ kết quả chạy thật, đổi tên theo đúng thứ tự cột.
 
-| Câu | Cột theo thứ tự | Đổi thành |
+| Câu | Thứ tự cột gốc (rút gọn) | Đổi thành |
 |---|---|---|
-| Q1 | `...[Order Year].[MEMBER_CAPTION]`, `[Measures].[Price]`, `[Measures].[Freight Value]`, `[Measures].[Fact Order Items Count]` | Nam, Price, Freight, Items |
-| Q2 | `...[Product Category Name].[MEMBER_CAPTION]`, Price, Items | Nganh, Price, Items |
-| Q3 | `...[Geolocation State].[MEMBER_CAPTION]`, `...[Geolocation City].[MEMBER_CAPTION]`, Price, Items | Bang, Thanh_pho, Price, Items |
-| Q4 | `...[Order Year].[MEMBER_CAPTION]`, `...[Order Month].[MEMBER_CAPTION]`, Price, Items | Nam, Thang, Price, Items |
-| Q5 | `...[Geolocation State].[MEMBER_CAPTION]`, Price, Freight Value, Items | Bang, Price, Freight, Items |
-| Q6 | `...[Geolocation State].[MEMBER_CAPTION]`, `...&[credit_card]`, `...&[boleto]` | Bang, credit_card, boleto |
-| Q7 | `...[Contact Year].[MEMBER_CAPTION]`, rồi 10 cột kênh `...&[organic_search]` đến `...&[other_publicities]` | Nam, rồi giữ tên kênh |
-| Q8 | `...[Origin].[MEMBER_CAPTION]`, Lead Count, Won Leads, Ty Le Chuyen Doi | Kenh, Lead Count, Won Leads, Ty le chuyen doi |
-| Q9 | `...[Order Year].[MEMBER_CAPTION]`, `...[Order Month].[MEMBER_CAPTION]`, Price, MoM Growth %, YoY Growth %, 3M Moving Avg, YTD Revenue | Nam, Thang, Price, MoM, YoY, TB truot 3 thang, YTD |
-| Q10 | `...[Geolocation State].[MEMBER_CAPTION]`, Price, State Share %, Cumulative Share %, ABC Tier, Freight Ratio %, Payment Value, Payment vs Order Gap | Bang, Price, Ty trong, Luy ke, Hang ABC, Ty le phi ship, Payment Value, Chenh lech |
+| Q1 | Order Year, Order Quarter, Net Sales USD, Order Profit USD, Fact Sales Count | Nam, Quy, Net_Sales, Profit, So_don |
+| Q2 | Product Category, Net Sales USD, Profit Margin, Fact Sales Count | Nganh, Net_Sales, Profit_Margin, So_don |
+| Q3 | Customer Continent, Customer Country, Net Sales USD, Fact Sales Count | Chau_luc, Quoc_gia, Net_Sales, So_don |
+| Q4 | Order Year, Order Quarter, Order Month, Net Sales USD, Fact Sales Count | Nam, Quy, Thang, Net_Sales, So_don |
+| Q5 | Shipping Method, Fact Sales Count, Late Rate, Avg Delivery Days, Avg Rating | Van_chuyen, So_don, Late_Rate, Ngay_giao_TB, Rating_TB |
+| Q6 | Customer Continent, Product Category, Order Year, Order Quarter, Fact Sales Count, Net Sales USD, Late Rate | Chau_luc, Nganh, Nam, Quy, So_don, Net_Sales, Late_Rate |
+| Q7 | Payment Method, rồi 6 cột châu lục `&[Africa]` đến `&[South America]` | Thanh_toan, rồi Africa, Asia, Europe, North America, Oceania, South America |
+| Q8 | Seller Country, Fact Sales Count, Net Sales USD, Late Rate, Avg Rating | Quoc_gia_seller, So_don, Net_Sales, Late_Rate, Rating_TB |
+| Q9 | Customer Continent, Customer Country, Late Rate, Fact Sales Count, Net Sales USD | Chau_luc, Quoc_gia, Late_Rate, So_don, Net_Sales |
+| Q10 | Customer Continent, rồi 5 cột tháng `&[8]&[2026]` đến `&[12]&[2026]` | Chau_luc, rồi T8 đến T12 (Unpivot giống Q7) |
 
-## 3. Lưu ý khi import
+## 4. Lưu ý khi dựng visual
 
-1. **Q3, Q4 có dòng tổng.** Ở Q3, dòng có `Thanh_pho` trống là tổng của cả bang (ví dụ SP 5.202.955,05), còn các dòng có thành phố là chi tiết. Ở Q4, dòng có `Thang` trống là tổng của cả năm. Khi vẽ biểu đồ chi tiết, lọc `Thanh_pho` hoặc `Thang` **is not blank**. Khi cần tổng, lọc ngược lại. Q9 không có dòng tổng, mỗi dòng là một tháng.
-2. **Q6 và Q7 là bảng chéo.** MDX đưa nhóm ra cột (loại thanh toán, kênh), nên Power BI nhận thành nhiều cột số. Để dựng Matrix thật: trong Transform Data, chọn các cột chữ ở đầu, bấm **Unpivot Other Columns**, đổi hai cột mới thành "Nhóm" và "Giá trị". Sau đó dựng Matrix với Rows là bang (hoặc năm), Columns là Nhóm, Values là Giá trị.
-3. **Phần trăm.** Các cột tỷ lệ (Q8, Q9, Q10) về Power BI là số thập phân, ví dụ 0,1180. Chọn cột rồi đặt **Format: Percentage** ở thẻ Column tools.
-4. **Cột chữ ở Q10.** `ABC Tier` là chữ, đặt kiểu Text, không đổi sang số.
-5. **Thứ tự.** Power BI tự sắp xếp lại khi vẽ. Muốn giữ thứ tự như MDX (ví dụ Top 10 giảm dần), chọn visual, bấm **...** rồi **Sort by** cột giá trị, giảm dần.
-6. **Q4 có tháng 2018-09 chỉ với 145 BRL (1 món).** Đây là dữ liệu cuối kỳ nên biểu đồ sẽ rơi xuống ở điểm cuối. Có thể ghi chú trên báo cáo thay vì bỏ.
+1. **Q3 và Q4 có dòng tổng.** Ở Q3, dòng có `Quoc_gia` trống là tổng của cả châu lục, ví dụ Europe 39.273.027,14. Ở Q4, dòng có `Thang` trống là tổng của từng quý, kể cả quý 4. Ba dòng tháng 10, 11, 12 là chi tiết của quý 4. Với biểu đồ chi tiết, kéo `Quoc_gia` hoặc `Thang` vào Filters và bỏ chọn **(Blank)**.
+2. **Q7 là bảng chéo.** MDX đưa châu lục ra cột, nên Power BI nhận về 6 cột số. Cách dựng Matrix:
+   1. Trong Power Query, chọn cột `Thanh_toan`, bấm **Transform → Unpivot Other Columns**.
+   2. Đổi tên hai cột mới thành `Chau_luc` và `Net_Sales`, rồi đặt `Net_Sales` là Decimal Number.
+   3. Dựng Matrix với Rows là Thanh_toan, Columns là Chau_luc, Values là Net_Sales.
+3. **Cột tỷ lệ là số thập phân**, ví dụ Late Rate 0,332. Các cột này gồm Profit_Margin và Late_Rate. Chọn cột, rồi ở thẻ **Column tools** đặt **Format** là **Percentage**.
+4. **Tháng và quý là số.** Ở Q4, đặt `Thang` là Whole Number để trục sắp đúng thứ tự từ 1 đến 12. Nếu để Text, tháng 10 sẽ đứng trước tháng 2.
+5. **Giữ thứ tự Top 10 (Q2) và thứ tự lọc (Q9).** Power BI tự sắp xếp lại các dòng. Để giữ thứ tự, chọn visual, bấm **...** → **Sort axis** hoặc **Sort by**, chọn Net_Sales hoặc Late_Rate giảm dần.
+6. **Q10 là bảng chéo có số cột thay đổi.** Số cột tháng phụ thuộc điều kiện lọc, nên Unpivot các cột tháng thành `Thang` và `Net_Sales` như Q7.
+7. **Cột tổng tự động.** Với Table, Power BI tự cộng các cột tỷ lệ ở dòng Total, cho ra số vô nghĩa. Chọn cột tỷ lệ trong ô Values, bấm mũi tên → **Don't summarize**, hoặc tắt Total ở **Format → Totals**.
+8. **Lỗi "dimension was not found" hoặc "cube not found"** có nghĩa là cube chưa deploy hoặc chưa process bản mới nhất. Vào Visual Studio, chọn Deploy và Process lại project SSAS.
 
-## 4. Chạy lại khi cube đổi
+## 5. Cách đặt chart cho từng câu
 
-Cube phải có chiều `Dim Order Date` (Q1, Q4, Q9 dùng chiều này). Nếu Import báo lỗi "dimension was not found", cube chưa được deploy bản mới nhất: xem `README.md` mục thứ tự chạy, bước tạo cube.
+### Thao tác chung
+
+1. Mỗi câu làm trên một trang riêng. Bấm dấu **+** ở thanh trang phía dưới để tạo trang mới, nhấp đúp vào tên trang để đổi tên, ví dụ "Q2 Top 10 nganh".
+2. Bấm vào chỗ trống trên canvas, rồi chọn biểu tượng visual trong khung **Visualizations**.
+3. Kéo cột từ khung **Data** (bảng Qxx) vào các ô (well) của visual theo bảng dưới.
+4. Bấm biểu tượng cọ vẽ **Format visual**:
+   1. Ở **General → Title**, đặt tiêu đề có số câu.
+   2. Ở **Visual → Data labels**, bật On để hiện số trên cột.
+5. Kéo góc visual cho rộng gần hết trang, để ảnh chụp dễ đọc.
+6. Sắp xếp: bấm **...** ở góc visual → **Sort axis**, chọn cột cần sắp, rồi chọn **Sort descending** hoặc **Sort ascending**.
+
+Khi kéo vào ô giá trị, cột số mặc định hiện là **Sum of ...**. Vì mỗi dòng MDX đã là một nhóm, Sum vẫn ra đúng số, kể cả với cột tỷ lệ. Riêng ở Table, xem lại lưu ý 7 mục 4.
+
+### Bảng đặt field
+
+| Câu | Visual (tên trong Power BI) | Đặt field | Bộ lọc và định dạng |
+|---|---|---|---|
+| Q1 | Table | Columns: Quy, Net_Sales, Profit, So_don | Format → Totals On |
+| Q2 | Line and clustered column chart | X-axis: Nganh. Column y-axis: Net_Sales. Line y-axis: Profit_Margin | Sort axis theo Net_Sales giảm dần; Profit_Margin dạng % |
+| Q3 | Matrix | Rows: Chau_luc, rồi Quoc_gia bên dưới. Values: Net_Sales, So_don | Power Query: đổi dòng null (tổng châu lục) thành "Các quốc gia khác" = tổng châu lục trừ Top 3 (Group By + Merge với chính bảng), để subtotal của Matrix khớp tổng MDX; bấm ⇊ để mở rộng |
+| Q4 | Clustered column chart | X-axis: Thang. Y-axis: Net_Sales | Filters: Thang bỏ chọn (Blank); Format → X-axis → Type: Categorical |
+| Q5 | Line and clustered column chart | X-axis: Van_chuyen. Column y-axis: Late_Rate. Line y-axis: Rating_TB | Late_Rate dạng %; Rating nằm ở trục phải (1 đến 5) |
+| Q6 | Matrix | Rows: Chau_luc, rồi Nganh. Columns: Quy. Values: Net_Sales | Mở rộng toàn bộ dòng |
+| Q7 | Matrix (sau khi Unpivot) | Rows: Thanh_toan. Columns: Chau_luc. Values: Net_Sales | Tô màu dạng heatmap: chuột phải Net_Sales trong ô Values → **Conditional formatting → Background color** |
+| Q8 | Table | Columns: Quoc_gia_seller, So_don, Net_Sales, Late_Rate, Rating_TB | Chuột phải Late_Rate → **Conditional formatting → Data bars**; sort Late_Rate tăng dần |
+| Q9 | Clustered bar chart | Y-axis: Quoc_gia. X-axis: Late_Rate | Sort axis theo Late_Rate giảm dần; thêm Table gồm Chau_luc, Quoc_gia, Late_Rate, So_don, Net_Sales |
+| Q10 | Matrix (sau khi Unpivot) | Rows: Chau_luc. Columns: Thang. Values: Net_Sales | Thêm Clustered column chart: X-axis Thang, Y-axis Net_Sales |
+
+### Ghi chú
+
+- **Trục tháng.** `Thang` là số, nên Power BI mặc định coi trục là liên tục và có thể hiện các vạch như 2,5. Đặt **Type: Categorical** để mỗi tháng là một cột hoặc một điểm.
+- **Q4 sau khi lọc chỉ còn tháng 10, 11, 12.** Câu này khoan riêng quý 4, nên đó là kết quả đúng.
+- **Đổi màu.** Vào **Format → Visual → Columns → Colors** (hoặc **Lines**) để đổi màu từng series. Nên dùng một màu cho doanh thu ở mọi trang.

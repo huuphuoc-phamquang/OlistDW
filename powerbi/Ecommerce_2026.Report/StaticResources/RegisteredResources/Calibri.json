@@ -1,0 +1,23 @@
+{
+  "name": "Calibri",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Calibri"
+    },
+    "title": {
+      "fontFace": "Calibri"
+    },
+    "header": {
+      "fontFace": "Calibri"
+    },
+    "label": {
+      "fontFace": "Calibri"
+    },
+    "largeTitle": {
+      "fontFace": "Calibri"
+    },
+    "smallLabel": {
+      "fontFace": "Calibri"
+    }
+  }
+}

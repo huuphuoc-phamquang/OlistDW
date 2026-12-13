@@ -1,0 +1,61 @@
+table Q5
+	lineageTag: 06071085-2ba7-4d5b-8c72-04b32e4d7e24
+
+	column 'Shipping Method'
+		dataType: string
+		lineageTag: 40edc7ef-31b3-4529-a68b-751fd17ca06f
+		summarizeBy: none
+		sourceColumn: Shipping Method
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fact Sales Count'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 0ef8d14e-7f92-4f47-bf0f-06cce94ec5ca
+		summarizeBy: sum
+		sourceColumn: Fact Sales Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Late Rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 2eb2c9f6-c273-440e-97bb-956351aecebe
+		summarizeBy: none
+		sourceColumn: Late Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avg Delivery Days'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 2a00790c-6f5e-421c-b334-befce8c409c5
+		summarizeBy: none
+		sourceColumn: Avg Delivery Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avg Rating'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8bae07a9-155f-4233-b478-09e7a6626bf8
+		summarizeBy: none
+		sourceColumn: Avg Rating
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Q5 = m
+		mode: import
+		source =
+				let
+				    Q5 = AnalysisServices.Database("DESKTOP-AJ19VOT\SSAS_ENT", "EcommerceDW_2026_ssas", [Query="SELECT { [Measures].[Fact Sales Count], [Measures].[Late Rate], [Measures].[Avg Delivery Days], [Measures].[Avg Rating] } ON COLUMNS,#(lf)       [Dim Shipping].[Shipping Method].[Shipping Method].MEMBERS ON ROWS#(lf)FROM [Ecommerce DW 2026]#(lf)WHERE ( [Fact Sales].[Order Status].&[Delivered] )#(lf)", Implementation="2.0"]),
+				    #"Renamed Columns" = Table.RenameColumns(Q5,{{"[Dim Shipping].[Shipping Method].[Shipping Method].[MEMBER_CAPTION]", "Shipping Method"}, {"[Measures].[Fact Sales Count]", "Fact Sales Count"}, {"[Measures].[Late Rate]", "Late Rate"}, {"[Measures].[Avg Delivery Days]", "Avg Delivery Days"}, {"[Measures].[Avg Rating]", "Avg Rating"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Fact Sales Count", Int64.Type}, {"Late Rate", type number}, {"Avg Delivery Days", type number}, {"Avg Rating", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

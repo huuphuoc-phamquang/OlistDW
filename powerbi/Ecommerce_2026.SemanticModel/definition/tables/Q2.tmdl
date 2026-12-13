@@ -1,0 +1,52 @@
+table Q2
+	lineageTag: dbc795e8-6400-43d0-9260-03163c0bdd61
+
+	column 'Product Category'
+		dataType: string
+		lineageTag: 712d3653-9b16-4cf4-9465-7b74e79a669c
+		summarizeBy: none
+		sourceColumn: Product Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Sales USD'
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 3a698be2-307e-4656-ac0b-f1b9744bd336
+		summarizeBy: sum
+		sourceColumn: Net Sales USD
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Profit Margin'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 12b50494-52b7-49b8-ae21-26aabf864a5a
+		summarizeBy: none
+		sourceColumn: Profit Margin
+
+		annotation SummarizationSetBy = User
+
+	column 'Fact Sales Count'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 40226e02-e8b2-451f-9c88-b24de3182b2d
+		summarizeBy: sum
+		sourceColumn: Fact Sales Count
+
+		annotation SummarizationSetBy = User
+
+	partition Q2 = m
+		mode: import
+		source =
+				let
+				    Query1 = AnalysisServices.Database("DESKTOP-AJ19VOT\SSAS_ENT", "EcommerceDW_2026_ssas", [Query="SELECT { [Measures].[Net Sales USD], [Measures].[Profit Margin], [Measures].[Fact Sales Count] } ON COLUMNS,#(lf)       TOPCOUNT(#(lf)           NONEMPTY([Dim Product].[Category].[Product Category].MEMBERS, [Measures].[Net Sales USD]),#(lf)           10,#(lf)           [Measures].[Net Sales USD]#(lf)       ) ON ROWS#(lf)FROM [Ecommerce DW 2026]", Implementation="2.0"]),
+				    #"Renamed Columns" = Table.RenameColumns(Query1,{{"[Dim Product].[Category].[Product Category].[MEMBER_CAPTION]", "Product Category"}, {"[Measures].[Net Sales USD]", "Net Sales USD"}, {"[Measures].[Profit Margin]", "Profit Margin"}, {"[Measures].[Fact Sales Count]", "Fact Sales Count"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Net Sales USD", type number}, {"Profit Margin", type number}, {"Fact Sales Count", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
