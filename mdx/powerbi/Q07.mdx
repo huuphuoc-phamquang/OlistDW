@@ -1,4 +1,4 @@
-SELECT NON EMPTY [Dim Geography].[Geography].[Customer Continent].MEMBERS ON COLUMNS,
+SELECT NON EMPTY [Dim Geography].[Geography].[Customer Country].MEMBERS ON COLUMNS,
        NON EMPTY [Dim Payment].[Payment Method].[Payment Method].MEMBERS ON ROWS
-FROM [Ecommerce DW 2026]
-WHERE ( [Measures].[Net Sales USD] )
+FROM [Ecommerce DW 2024-2026]
+WHERE ( [Measures].[Total Price USD] )

@@ -1,6 +1,6 @@
-SELECT { [Measures].[Net Sales USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+SELECT { [Measures].[Total Price USD], [Measures].[Fact Sales Count] } ON COLUMNS,
        DRILLDOWNMEMBER(
            [Dim Time].[Calendar].[Order Quarter].MEMBERS,
-           { [Dim Time].[Calendar].[Order Quarter].&[4]&[2026] }
+           { [Dim Time].[Calendar].[Order Quarter].&[4]&[2025] }
        ) ON ROWS
-FROM [Ecommerce DW 2026]
+FROM [Ecommerce DW 2024-2026]

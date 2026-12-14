@@ -1,7 +1,7 @@
-SELECT { [Measures].[Net Sales USD], [Measures].[Profit Margin], [Measures].[Fact Sales Count] } ON COLUMNS,
+SELECT { [Measures].[Total Price USD], [Measures].[Profit Margin], [Measures].[Fact Sales Count] } ON COLUMNS,
        TOPCOUNT(
-           NONEMPTY([Dim Product].[Category].[Product Category].MEMBERS, [Measures].[Net Sales USD]),
+           NONEMPTY([Dim Product].[Brand].[Brand].MEMBERS, [Measures].[Total Price USD]),
            10,
-           [Measures].[Net Sales USD]
+           [Measures].[Total Price USD]
        ) ON ROWS
-FROM [Ecommerce DW 2026]
+FROM [Ecommerce DW 2024-2026]

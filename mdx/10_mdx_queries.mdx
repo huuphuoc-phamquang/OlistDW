@@ -1,148 +1,165 @@
 -- ====================================================================================================
--- ECOMMERCE 2026 DATA WAREHOUSE (IS217) - BO 10 TRUY VAN MDX
--- Cube: [Ecommerce DW 2026] tren DESKTOP-AJ19VOT\SSAS_ENT, database EcommerceDW_2026_ssas
+-- ECOMMERCE 2024-2026 DATA WAREHOUSE (IS217) - BO 10 TRUY VAN MDX
+-- Cube: [Ecommerce DW 2024-2026] tren DESKTOP-AJ19VOT\SSAS_ENT, database EcommerceDW_2024_2026_ssas
 -- Cau truc bo truy van (10 cau co ban, khong dung truy van nang cao):
 --   - Roll-up: Q1, Q2, Q8        - Drill-down: Q3, Q4
 --   - Slice: Q5                  - Dice: Q6                  - Pivot: Q7
 --   - Loc dong theo dieu kien: Q9 (FILTER tren ON ROWS)
 --   - Loc cot theo dieu kien: Q10 (FILTER tren ON COLUMNS)
 -- Huong dan thuc thi trong SSMS: Boi den TUNG CAU (tu dau den dau ';') roi nhan F5.
+-- Ghi chu ve "Ket qua doi chieu": cac so duoc tinh doc lap bang SQL (GROUP BY tren Fact_Sales va cac Dim)
+-- tren EcommerceDW_2024_2026; CHUA chay tren cube (cube chua duoc Process o thoi diem viet file nay).
+-- Sau khi Process cube, ket qua MDX phai trung khop cac so ben duoi.
+-- Du lieu: 1,000,123 don hang tu 03/02/2024 den 02/02/2026; tong Total Price USD = 403,285,857.00.
 -- ====================================================================================================
 
 
 -- Q1 [ROLL-UP | Dim Time]
--- Doanh thu, loi nhuan va so don theo tung quy nam 2026
--- Business Question: Doanh thu cua san tang truong ra sao qua 4 quy?
--- Ket qua doi chieu (chay tren cube 13/12/2026):
---   Q1: Net Sales = 20,099,147.09 | Profit = 5,834,844.33 | Don = 37,996
---   Q2: Net Sales = 24,332,129.62 | Profit = 6,978,930.41 | Don = 45,926
---   Q3: Net Sales = 27,569,830.31 | Profit = 7,936,573.78 | Don = 52,325
---   Q4: Net Sales = 33,737,982.32 | Profit = 9,743,745.10 | Don = 63,753
---   Doanh thu Q4 gap 1.68 lan Q1.
-SELECT { [Measures].[Net Sales USD], [Measures].[Order Profit USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+-- Doanh thu, loi nhuan va so don theo tung quy (9 quy tu 2024 Q1 den 2026 Q1)
+-- Business Question: Doanh thu cua san tang bien dong the nao qua cac quy?
+-- Ket qua doi chieu (chua chay tren cube; tinh tu SQL):
+--   2024 Q1: Total Price = 32,041,901.07 | Profit = 12,795,838.49 | Don = 79,768 (chi co thang 2 va 3)
+--   2024 Q2: 50,387,257.41 | 20,103,487.81 | 124,868      2024 Q3: 50,780,611.21 | 20,252,052.88 | 125,531
+--   2024 Q4: 50,290,408.24 | 20,089,195.98 | 125,082      2025 Q1: 49,780,536.51 | 19,857,671.01 | 123,248
+--   2025 Q2: 50,104,558.54 | 19,987,493.24 | 124,367      2025 Q3: 50,828,671.47 | 20,289,052.99 | 126,302
+--   2025 Q4: 50,899,872.43 | 20,317,285.43 | 126,109      2026 Q1: 18,172,040.12 | 7,254,735.05 | 44,848 (chi den 02/02/2026)
+--   Tu 2024 Q2 tro di doanh thu on dinh quanh 50 trieu USD moi quy, khong co mua vu ro ret.
+SELECT { [Measures].[Total Price USD], [Measures].[Profit USD], [Measures].[Fact Sales Count] } ON COLUMNS,
        NON EMPTY [Dim Time].[Calendar].[Order Quarter].MEMBERS ON ROWS
-FROM [Ecommerce DW 2026];
+FROM [Ecommerce DW 2024-2026];
 
 
 -- Q2 [ROLL-UP | Dim Product]
--- Top 10 nganh hang co doanh thu cao nhat kem bien loi nhuan
--- Business Question: Nganh hang nao mang lai doanh thu va bien loi nhuan cao nhat?
--- Ket qua doi chieu (Top 3):
---   1. Electronics: 28,535,620.09 | Margin 30.7% | 20,577 don
---   2. Mobile Phones: 24,628,033.91 | Margin 31.8% | 17,254 don
---   3. Computers & Accessories: 23,146,477.00 | Margin 30.1% | 16,571 don
---   Nhom cong nghe co margin ~30%, cac nhom tieu dung (Beauty, Sports, Books) chi ~15%.
-SELECT { [Measures].[Net Sales USD], [Measures].[Profit Margin], [Measures].[Fact Sales Count] } ON COLUMNS,
+-- Top 10 thuong hieu (Brand) co doanh thu cao nhat kem bien loi nhuan (bo du lieu chi co 5 nganh hang nen roll-up len cap Brand)
+-- Business Question: Thuong hieu nao mang lai doanh thu va bien loi nhuan cao nhat?
+-- Ket qua doi chieu (chua chay tren cube; Top 5 trong 20 thuong hieu):
+--   1. Samsung: 20,352,188.40 | Margin 39.98% | 49,914 don
+--   2. Dell: 20,341,707.57 | Margin 39.87% | 50,436 don
+--   3. Fitbit: 20,283,215.09 | Margin 39.95% | 50,202 don
+--   4. Sony: 20,263,920.80 | Margin 39.95% | 50,299 don
+--   5. GoPro: 20,261,944.64 | Margin 39.90% | 50,293 don
+--   Chenh lech giua Top 10 rat nho (20.17 den 20.35 trieu), bien loi nhuan cac thuong hieu deu gan 40%.
+SELECT { [Measures].[Total Price USD], [Measures].[Profit Margin], [Measures].[Fact Sales Count] } ON COLUMNS,
        TOPCOUNT(
-           NONEMPTY([Dim Product].[Category].[Product Category].MEMBERS, [Measures].[Net Sales USD]),
+           NONEMPTY([Dim Product].[Brand].[Brand].MEMBERS, [Measures].[Total Price USD]),
            10,
-           [Measures].[Net Sales USD]
+           [Measures].[Total Price USD]
        ) ON ROWS
-FROM [Ecommerce DW 2026];
+FROM [Ecommerce DW 2024-2026];
 
 
 -- Q3 [DRILL-DOWN | Dim Geography]
--- Tu 2 chau luc lon nhat (Europe, Asia) khoan xuong Top 3 quoc gia co doanh thu cao nhat moi chau
--- Business Question: O 2 thi truong lon nhat, quoc gia nao dong gop nhieu nhat?
--- Ket qua doi chieu:
---   Europe (39,273,027.14): Switzerland (2,208,315.89), Czech Republic (2,192,459.22), Netherlands (2,155,370.69)
---   Asia (37,183,633.65): Pakistan (2,219,518.37), Turkey (2,181,552.53), United Arab Emirates (2,152,554.46)
-SELECT { [Measures].[Net Sales USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+-- Tu 2 quoc gia co doanh thu cao nhat (Netherlands, Italy) khoan xuong Top 3 thanh pho co doanh thu cao nhat moi quoc gia
+-- Business Question: O 2 thi truong lon nhat, thanh pho nao dong gop nhieu nhat?
+-- Ket qua doi chieu (chua chay tren cube; moi quoc gia co 5 thanh pho):
+--   Netherlands (40,545,046.49 | 100,548 don): Rotterdam (8,196,505.11), Utrecht (8,139,855.02), The Hague (8,113,707.39)
+--   Italy (40,476,034.00 | 99,761 don): Florence (8,215,361.36), Turin (8,180,346.05), Milan (8,049,299.60)
+SELECT { [Measures].[Total Price USD], [Measures].[Fact Sales Count] } ON COLUMNS,
        DRILLDOWNLEVELTOP(
-           { [Dim Geography].[Geography].[Customer Continent].&[Europe],
-             [Dim Geography].[Geography].[Customer Continent].&[Asia] },
+           { [Dim Geography].[Geography].[Customer Country].&[Netherlands],
+             [Dim Geography].[Geography].[Customer Country].&[Italy] },
            3,
            ,
-           [Measures].[Net Sales USD]
+           [Measures].[Total Price USD]
        ) ON ROWS
-FROM [Ecommerce DW 2026];
+FROM [Ecommerce DW 2024-2026];
 
 
 -- Q4 [DRILL-DOWN | Dim Time]
--- Khoan quy 4 (quy cao diem) xuong tung thang
--- Business Question: Trong quy cao diem, thang nao ban chay nhat?
--- Ket qua doi chieu: Thang 10 = 10,770,202.06 | Thang 11 = 11,621,515.53 (dinh, 21,790 don) | Thang 12 = 11,346,264.73
-SELECT { [Measures].[Net Sales USD], [Measures].[Fact Sales Count] } ON COLUMNS,
+-- Khoan quy 4 nam 2025 xuong tung thang
+-- Business Question: Trong quy 4 nam 2025, thang nao ban chay nhat?
+-- Ket qua doi chieu (chua chay tren cube): 2025-10 = 17,237,914.96 (42,603 don, dinh) | 2025-11 = 16,462,436.11 (40,931 don) | 2025-12 = 17,199,521.36 (42,575 don)
+--   Tong 3 thang = 50,899,872.43 = dong "2025 Q4" cua Q1; thang 11 thap hon vi chi co 30 ngay.
+SELECT { [Measures].[Total Price USD], [Measures].[Fact Sales Count] } ON COLUMNS,
        DRILLDOWNMEMBER(
            [Dim Time].[Calendar].[Order Quarter].MEMBERS,
-           { [Dim Time].[Calendar].[Order Quarter].&[4]&[2026] }
+           { [Dim Time].[Calendar].[Order Quarter].&[4]&[2025] }
        ) ON ROWS
-FROM [Ecommerce DW 2026];
+FROM [Ecommerce DW 2024-2026];
 
 
 -- Q5 [SLICE | Fact Sales (Order Status) + Dim Shipping]
--- Cat lat cac don da giao (Delivered), so sanh ty le giao tre va diem danh gia theo phuong thuc van chuyen
+-- Cat lat cac don da hoan tat (Completed), so sanh ty le giao tre, so ngay giao va diem danh gia theo phuong thuc van chuyen
+-- Luu y: diem danh gia bi tru khi giao tre la quy tac mo phong cua bo du lieu (xem README)
 -- Business Question: Phuong thuc van chuyen nao hay giao tre, va giao tre anh huong diem danh gia the nao?
--- Ket qua doi chieu (140,112 don Delivered):
---   Same Day: Late 0.0% | Rating 4.25      Economy: Late 14.1% | Rating 4.13
---   International: Late 15.9% | Rating 4.07   Standard: Late 19.8% | Rating 4.08
---   Express: Late 33.2% | Rating 3.97  -> ty le tre cao nhat, diem danh gia thap nhat
+-- Ket qua doi chieu (chua chay tren cube; 700,232 don Completed):
+--   Economy: Late 28.6% | Delivery 7.50 ngay | Rating 2.74     Standard: Late 49.9% | 7.49 ngay | Rating 2.44
+--   Express: Late 78.5% | 7.50 ngay | Rating 1.94              Next Day: Late 92.9% | 7.52 ngay | Rating 1.68
+--   Cam ket giao: Economy 10 ngay, Standard 7, Express 3, Next Day 1; nhung thoi gian giao thuc te deu ~7.5 ngay,
+--   nen Next Day tre nhieu nhat va co diem danh gia thap nhat.
 SELECT { [Measures].[Fact Sales Count], [Measures].[Late Rate], [Measures].[Avg Delivery Days], [Measures].[Avg Rating] } ON COLUMNS,
        [Dim Shipping].[Shipping Method].[Shipping Method].MEMBERS ON ROWS
-FROM [Ecommerce DW 2026]
-WHERE ( [Fact Sales].[Order Status].&[Delivered] );
+FROM [Ecommerce DW 2024-2026]
+WHERE ( [Fact Sales].[Order Status].&[Completed] );
 
 
 -- Q6 [DICE | Dim Geography x Dim Product x Dim Time]
--- Khoi con: (Europe, Asia) x (Electronics, Mobile Phones) x (Quy 1, Quy 2)
--- Business Question: Nhom cong nghe o 2 thi truong lon bien dong the nao giua nua dau nam?
--- Ket qua doi chieu (8 dong): quy 2 ban nhieu hon quy 1 o ca 4 to hop;
---   Europe - Mobile Phones: Q1 = 1,712,124.54 (Late 23.7%) -> Q2 = 2,215,710.29 (Late 19.7%)
---   Europe - Electronics:   Q1 = 1,947,981.99 -> Q2 = 2,436,359.58
-SELECT { [Measures].[Fact Sales Count], [Measures].[Net Sales USD], [Measures].[Late Rate] } ON COLUMNS,
+-- Khoi con: (United States, United Kingdom) x (Electronics, Home) x (2025 Q1, 2025 Q2)
+-- Business Question: Hai nganh hang lon o 2 thi truong tieng Anh bien dong the nao giua hai quy dau nam 2025?
+-- Ket qua doi chieu (chua chay tren cube; 8 dong, so don | Total Price | Late Rate):
+--   United States - Electronics: 2025 Q1 = 2,403 | 1,727,348.94 | 63.7%   ->  2025 Q2 = 2,465 | 1,739,900.91 | 62.4%
+--   United States - Home:        2025 Q1 = 2,517 | 1,092,742.93 | 62.8%   ->  2025 Q2 = 2,510 | 1,081,675.78 | 63.1%
+--   United Kingdom - Electronics: 2025 Q1 = 2,442 | 1,709,155.61 | 62.9%  ->  2025 Q2 = 2,539 | 1,752,280.07 | 63.9%
+--   United Kingdom - Home:       2025 Q1 = 2,458 | 1,080,280.29 | 63.8%   ->  2025 Q2 = 2,571 | 1,121,018.23 | 63.3%
+--   Electronics co doanh thu cao hon Home khoang 56 den 61% o ca hai thi truong va ca hai quy.
+SELECT { [Measures].[Fact Sales Count], [Measures].[Total Price USD], [Measures].[Late Rate] } ON COLUMNS,
        NON EMPTY
-       { [Dim Geography].[Geography].[Customer Continent].&[Asia],
-         [Dim Geography].[Geography].[Customer Continent].&[Europe] }
+       { [Dim Geography].[Geography].[Customer Country].&[United States],
+         [Dim Geography].[Geography].[Customer Country].&[United Kingdom] }
      * { [Dim Product].[Category].[Product Category].&[Electronics],
-         [Dim Product].[Category].[Product Category].&[Mobile Phones] }
-     * { [Dim Time].[Calendar].[Order Quarter].&[1]&[2026],
-         [Dim Time].[Calendar].[Order Quarter].&[2]&[2026] } ON ROWS
-FROM [Ecommerce DW 2026];
+         [Dim Product].[Category].[Product Category].&[Home] }
+     * { [Dim Time].[Calendar].[Order Quarter].&[1]&[2025],
+         [Dim Time].[Calendar].[Order Quarter].&[2]&[2025] } ON ROWS
+FROM [Ecommerce DW 2024-2026];
 
 
 -- Q7 [PIVOT | Dim Payment x Dim Geography]
--- Doanh thu theo phuong thuc thanh toan (hang) va chau luc (cot); xoay truc bang cach doi ON ROWS / ON COLUMNS
--- Business Question: Khach hang tung chau luc chuong phuong thuc thanh toan nao?
--- Ket qua doi chieu: Credit Card dan dau moi chau (Europe 9,966,398.18; Asia 8,591,459.29);
---   Cash on Delivery o Europe (1,947,274.46) thap hon han Asia (3,343,095.10).
-SELECT NON EMPTY [Dim Geography].[Geography].[Customer Continent].MEMBERS ON COLUMNS,
+-- Doanh thu theo phuong thuc thanh toan (hang) va quoc gia khach hang (cot); xoay truc bang cach doi ON ROWS / ON COLUMNS
+-- Business Question: Khach hang tung quoc gia chuong phuong thuc thanh toan nao?
+-- Ket qua doi chieu (chua chay tren cube; bang 5 x 10 = 50 o, tong cac o = 403,285,857.00):
+--   O cao nhat: Netherlands - Bank Transfer = 8,188,280.35; o thap nhat: Netherlands - Credit Card = 7,866,638.02.
+--   Cac o chi chenh nhau trong khoang 7.87 den 8.19 trieu: khong co phuong thuc thanh toan nao ap dao o bat ky quoc gia nao.
+SELECT NON EMPTY [Dim Geography].[Geography].[Customer Country].MEMBERS ON COLUMNS,
        NON EMPTY [Dim Payment].[Payment Method].[Payment Method].MEMBERS ON ROWS
-FROM [Ecommerce DW 2026]
-WHERE ( [Measures].[Net Sales USD] );
+FROM [Ecommerce DW 2024-2026]
+WHERE ( [Measures].[Total Price USD] );
 
 
 -- Q8 [ROLL-UP | Dim Seller]
 -- Gop tu cap seller len cap quoc gia kho: so don, doanh thu, ty le giao tre, diem danh gia
--- Luu y: Seller la du lieu mo phong theo dac trung data mining (xem gen_seller_2026.py)
+-- Luu y: Seller la du lieu mo phong (xem README, muc Nguon du lieu)
 -- Business Question: Kho seller o quoc gia nao van hanh tot / kem nhat?
--- Ket qua doi chieu (11 quoc gia kho, sap theo so don):
---   Tot nhat: United Kingdom (Late 10.9% | Rating 4.00), India (Late 13.0% | Rating 3.91)
---   Kem nhat: Australia (Late 27.7% | Rating 3.50), Netherlands (32,832 don, Late 24.2% | Rating 3.63)
-SELECT { [Measures].[Fact Sales Count], [Measures].[Net Sales USD], [Measures].[Late Rate], [Measures].[Avg Rating] } ON COLUMNS,
+-- Ket qua doi chieu (chua chay tren cube; 11 quoc gia kho, sap theo so don giam dan):
+--   Germany: 218,310 don | 72,133,096.47 | Late 38.7% | Rating 3.10        United Kingdom: 169,968 | 69,459,196.83 | 67.9% | 2.20
+--   United States: 157,647 | 64,352,814.00 | 65.6% | 2.26                  Canada: 96,562 | 45,096,620.75 | 72.3% | 2.07
+--   Pakistan: 70,840 | 21,885,396.35 | 85.3% | 1.65    ...    India: 55,683 | 20,203,746.88 | 85.2% | 1.61 ... Singapore: 15,523
+--   Tot nhat: Germany (Late 38.7%, Rating 3.10). Kem nhat: Pakistan va India (Late hon 85%, Rating duoi 1.7).
+SELECT { [Measures].[Fact Sales Count], [Measures].[Total Price USD], [Measures].[Late Rate], [Measures].[Avg Rating] } ON COLUMNS,
        ORDER([Dim Seller].[Seller Location].[Seller Country].MEMBERS, [Measures].[Fact Sales Count], BDESC) ON ROWS
-FROM [Ecommerce DW 2026];
+FROM [Ecommerce DW 2024-2026];
 
 
--- Q9 [LOC DONG | Dim Geography]
--- Chi giu cac quoc gia khach hang co ty le giao tre tren 21%, sap xep giam dan
--- Business Question: Thi truong nao dang bi giao tre nhieu nhat, can uu tien cai thien van chuyen?
--- Ket qua doi chieu (8 quoc gia qua dieu kien):
---   Kenya 21.8% | Denmark 21.7% | Portugal 21.5% | Australia 21.3% | Indonesia 21.2%
---   Norway 21.1% | Switzerland 21.1% | Ireland 21.0%
-SELECT { [Measures].[Late Rate], [Measures].[Fact Sales Count], [Measures].[Net Sales USD] } ON COLUMNS,
+-- Q9 [LOC DONG | Dim Seller]
+-- Chi giu cac thanh pho kho seller co ty le giao tre tren 70%, sap xep giam dan
+-- Business Question: Kho nao dang giao tre nhieu nhat, can uu tien cai thien van chuyen?
+-- Ket qua doi chieu (chua chay tren cube; 3 / 12 thanh pho qua dieu kien):
+--   Karachi 85.3% (70,840 don) | Mumbai 85.2% (55,683 don) | Toronto 72.3% (96,562 don)
+--   New York 69.3% va London 67.9% khong qua nguong 70%.
+SELECT { [Measures].[Late Rate], [Measures].[Fact Sales Count], [Measures].[Total Price USD] } ON COLUMNS,
        ORDER(
-           FILTER([Dim Geography].[Geography].[Customer Country].MEMBERS, [Measures].[Late Rate] > 0.21),
+           FILTER([Dim Seller].[Seller Location].[Seller City].MEMBERS, [Measures].[Late Rate] > 0.7),
            [Measures].[Late Rate], BDESC
        ) ON ROWS
-FROM [Ecommerce DW 2026];
+FROM [Ecommerce DW 2024-2026];
 
 
 -- Q10 [LOC COT | Dim Time x Dim Geography]
--- Chi giu cac thang (cot) co doanh thu tren 9 trieu USD, xem doanh thu tung chau luc trong cac thang do
--- Business Question: Nhung thang cao diem la thang nao, chau luc nao dong gop nhieu nhat trong mua cao diem?
--- Ket qua doi chieu (5 / 12 thang qua dieu kien): thang 8, 9, 10, 11, 12
---   Europe dan dau moi thang cao diem (thang 11: 4,359,684.50), Asia thu hai (thang 12: 4,087,251.14)
-SELECT FILTER([Dim Time].[Calendar].[Order Month].MEMBERS, [Measures].[Net Sales USD] > 9000000) ON COLUMNS,
-       NON EMPTY [Dim Geography].[Geography].[Customer Continent].MEMBERS ON ROWS
-FROM [Ecommerce DW 2026]
-WHERE ( [Measures].[Net Sales USD] );
+-- Chi giu cac thang (cot) co doanh thu tren 17.2 trieu USD, xem doanh thu tung quoc gia khach hang trong cac thang do
+-- Business Question: Nhung thang cao diem la thang nao, quoc gia nao dong gop nhieu nhat trong cac thang do?
+-- Ket qua doi chieu (chua chay tren cube; 4 / 25 thang qua dieu kien): 2024-05 (17,203,051.20), 2025-07 (17,213,160.49),
+--   2025-10 (17,237,914.96), 2026-01 (17,236,381.33)
+--   Cao nhat: United Kingdom - 2025-10 = 1,816,991.51; thap nhat: Spain - 2024-05 = 1,647,056.59 (bang 10 quoc gia x 4 thang).
+SELECT FILTER([Dim Time].[Calendar].[Order Month].MEMBERS, [Measures].[Total Price USD] > 17200000) ON COLUMNS,
+       NON EMPTY [Dim Geography].[Geography].[Customer Country].MEMBERS ON ROWS
+FROM [Ecommerce DW 2024-2026]
+WHERE ( [Measures].[Total Price USD] );

@@ -1,4 +1,4 @@
 SELECT { [Measures].[Fact Sales Count], [Measures].[Late Rate], [Measures].[Avg Delivery Days], [Measures].[Avg Rating] } ON COLUMNS,
        [Dim Shipping].[Shipping Method].[Shipping Method].MEMBERS ON ROWS
-FROM [Ecommerce DW 2026]
-WHERE ( [Fact Sales].[Order Status].&[Delivered] )
+FROM [Ecommerce DW 2024-2026]
+WHERE ( [Fact Sales].[Order Status].&[Completed] )
