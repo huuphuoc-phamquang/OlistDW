@@ -1,0 +1,131 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "713a9a1169bbd4144eea",
+  "position": {
+    "x": 1190,
+    "y": 100,
+    "z": 2,
+    "height": 950,
+    "width": 690,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q2"
+                    }
+                  },
+                  "Property": "Brand"
+                }
+              },
+              "queryRef": "Q2.Brand",
+              "nativeQueryRef": "Brand",
+              "displayName": "Brand"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q2"
+                    }
+                  },
+                  "Property": "Fact Sales Count"
+                }
+              },
+              "queryRef": "Q2.Fact Sales Count",
+              "nativeQueryRef": "Fact Sales Count",
+              "displayName": "Fact Sales Count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q2"
+                    }
+                  },
+                  "Property": "Total Price USD"
+                }
+              },
+              "queryRef": "Q2.Total Price USD",
+              "nativeQueryRef": "Total Price USD",
+              "displayName": "Total Price USD"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Q2"
+                    }
+                  },
+                  "Property": "Profit Margin"
+                }
+              },
+              "queryRef": "Q2.Profit Margin",
+              "nativeQueryRef": "Profit Margin",
+              "displayName": "Profit Margin"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Q2"
+                  }
+                },
+                "Property": "Total Price USD"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bảng chi tiết Top 10 thương hiệu'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Calibri'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

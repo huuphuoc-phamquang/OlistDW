@@ -1,0 +1,73 @@
+table Q6
+	lineageTag: ada4dd06-7fa3-07bf-1e91-0066fa1ecd5a
+
+	column Country
+		dataType: string
+		lineageTag: 2440d363-8f25-d7f1-5fea-33f2099933cc
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	column 'Product Category'
+		dataType: string
+		lineageTag: 38fdc31c-082c-aee5-e3ec-4669f4e044ed
+		summarizeBy: none
+		sourceColumn: Product Category
+
+		annotation SummarizationSetBy = User
+
+	column 'Order Year'
+		dataType: string
+		lineageTag: 9f2b3714-dbfa-3784-2263-297f3016fb14
+		summarizeBy: none
+		sourceColumn: Order Year
+
+		annotation SummarizationSetBy = User
+
+	column 'Order Quarter'
+		dataType: string
+		lineageTag: cc087208-cabf-65ba-2ea1-807ce91ce1c7
+		summarizeBy: none
+		sourceColumn: Order Quarter
+
+		annotation SummarizationSetBy = User
+
+	column 'Fact Sales Count'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: e5daafa2-2cc2-8a6a-5838-18be959b442d
+		summarizeBy: sum
+		sourceColumn: Fact Sales Count
+
+		annotation SummarizationSetBy = User
+
+	column 'Total Price USD'
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b174f245-ac17-68f2-958d-cd3d78f11bd3
+		summarizeBy: sum
+		sourceColumn: Total Price USD
+
+		annotation SummarizationSetBy = User
+
+	column 'Late Rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: f327cbd8-b273-3181-cc9c-64cc21da78af
+		summarizeBy: none
+		sourceColumn: Late Rate
+
+		annotation SummarizationSetBy = User
+
+	partition Q6 = m
+		mode: import
+		source =
+				let
+				    Source = AnalysisServices.Database("DESKTOP-AJ19VOT\SSAS_ENT", "EcommerceDW_2024_2026_ssas", [Query="SELECT { [Measures].[Fact Sales Count], [Measures].[Total Price USD], [Measures].[Late Rate] } ON COLUMNS,#(lf)       NON EMPTY#(lf)       { [Dim Geography].[Geography].[Customer Country].&[United States],#(lf)         [Dim Geography].[Geography].[Customer Country].&[United Kingdom] }#(lf)     * { [Dim Product].[Category].[Product Category].&[Electronics],#(lf)         [Dim Product].[Category].[Product Category].&[Home] }#(lf)     * { [Dim Time].[Calendar].[Order Quarter].&[1]&[2025],#(lf)         [Dim Time].[Calendar].[Order Quarter].&[2]&[2025] } ON ROWS#(lf)FROM [Ecommerce DW 2024-2026]", Implementation="2.0"]),
+				    Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Country", "Product Category", "Order Year", "Order Quarter", "Fact Sales Count", "Total Price USD", "Late Rate"}})),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Fact Sales Count", Int64.Type}, {"Total Price USD", type number}, {"Late Rate", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

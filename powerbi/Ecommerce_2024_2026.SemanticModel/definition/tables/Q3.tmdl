@@ -1,0 +1,55 @@
+table Q3
+	lineageTag: 117d955c-f0e9-31f2-e193-2da4d3fc0350
+
+	column Country
+		dataType: string
+		lineageTag: c89d7eb2-d05d-3815-08a2-a3a5b1a90a2c
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	column City
+		dataType: string
+		lineageTag: 39bc89a6-878f-afc1-e59e-d6587be6cd77
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = User
+
+	column 'Total Price USD'
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: ced49871-3807-d0d7-acc2-64b96279a335
+		summarizeBy: sum
+		sourceColumn: Total Price USD
+
+		annotation SummarizationSetBy = User
+
+	column 'Fact Sales Count'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 63a88ffb-270e-4560-46ed-b5a1b90b5e30
+		summarizeBy: sum
+		sourceColumn: Fact Sales Count
+
+		annotation SummarizationSetBy = User
+
+	partition Q3 = m
+		mode: import
+		source =
+				let
+				    Source = AnalysisServices.Database("DESKTOP-AJ19VOT\SSAS_ENT", "EcommerceDW_2024_2026_ssas", [Query="SELECT { [Measures].[Total Price USD], [Measures].[Fact Sales Count] } ON COLUMNS,#(lf)       DRILLDOWNLEVELTOP(#(lf)           { [Dim Geography].[Geography].[Customer Country].&[Netherlands],#(lf)             [Dim Geography].[Geography].[Customer Country].&[Italy] },#(lf)           3,#(lf)           ,#(lf)           [Measures].[Total Price USD]#(lf)       ) ON ROWS#(lf)FROM [Ecommerce DW 2024-2026]", Implementation="2.0"]),
+				    Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Country", "City", "Total Price USD", "Fact Sales Count"}})),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Total Price USD", type number}, {"Fact Sales Count", Int64.Type}}),
+				    Top3 = Table.Group(Table.SelectRows(Typed, each [City] <> null), {"Country"}, {{"S", each List.Sum([Total Price USD]), type number}, {"C", each List.Sum([Fact Sales Count]), Int64.Type}}),
+				    Joined = Table.ExpandTableColumn(Table.NestedJoin(Typed, {"Country"}, Top3, {"Country"}, "T", JoinKind.LeftOuter), "T", {"S", "C"}),
+				    NS = Table.AddColumn(Joined, "NS2", each if [City] = null then [Total Price USD] - [S] else [Total Price USD], type number),
+				    Cnt = Table.AddColumn(NS, "C2", each if [City] = null then [Fact Sales Count] - [C] else [Fact Sales Count], Int64.Type),
+				    Lbl = Table.AddColumn(Cnt, "City2", each if [City] = null then "Các thành phố khác" else [City], type text),
+				    Kept = Table.SelectColumns(Lbl, {"Country", "City2", "NS2", "C2"}),
+				    Result = Table.RenameColumns(Kept, {{"City2", "City"}, {"NS2", "Total Price USD"}, {"C2", "Fact Sales Count"}})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table

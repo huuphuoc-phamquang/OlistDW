@@ -1,0 +1,49 @@
+table Q2
+	lineageTag: 4301b105-97d4-0ac5-c9af-1d5fb7ab38f8
+
+	column Brand
+		dataType: string
+		lineageTag: 19f17f7e-8202-c0fb-1441-441db3ea7648
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = User
+
+	column 'Total Price USD'
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 34c31d22-0f9f-38d7-81cd-afaf6c4e9e7b
+		summarizeBy: sum
+		sourceColumn: Total Price USD
+
+		annotation SummarizationSetBy = User
+
+	column 'Profit Margin'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 479d56b5-645e-a7ae-7117-71b3bf6119e9
+		summarizeBy: none
+		sourceColumn: Profit Margin
+
+		annotation SummarizationSetBy = User
+
+	column 'Fact Sales Count'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: e76ab8f7-2018-a1b7-60f8-cef230c89cec
+		summarizeBy: sum
+		sourceColumn: Fact Sales Count
+
+		annotation SummarizationSetBy = User
+
+	partition Q2 = m
+		mode: import
+		source =
+				let
+				    Source = AnalysisServices.Database("DESKTOP-AJ19VOT\SSAS_ENT", "EcommerceDW_2024_2026_ssas", [Query="SELECT { [Measures].[Total Price USD], [Measures].[Profit Margin], [Measures].[Fact Sales Count] } ON COLUMNS,#(lf)       TOPCOUNT(#(lf)           NONEMPTY([Dim Product].[Brand].[Brand].MEMBERS, [Measures].[Total Price USD]),#(lf)           10,#(lf)           [Measures].[Total Price USD]#(lf)       ) ON ROWS#(lf)FROM [Ecommerce DW 2024-2026]", Implementation="2.0"]),
+				    Renamed = Table.RenameColumns(Source, List.Zip({Table.ColumnNames(Source), {"Brand", "Total Price USD", "Profit Margin", "Fact Sales Count"}})),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Total Price USD", type number}, {"Profit Margin", type number}, {"Fact Sales Count", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
