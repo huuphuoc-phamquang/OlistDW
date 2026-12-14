@@ -1,0 +1,26 @@
+﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="62f5b4d4-7815-4f70-a988-f0b007b4f167" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>Dim Channel</ID>
+  <Name>Dim Channel</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+  <Annotations>
+    <Annotation><Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name><Value>true</Value></Annotation>
+  </Annotations>
+  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+  <State>Unprocessed</State>
+  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="c468e4d9-2d10-4a42-aadc-5169fa79e24a">
+    <DataSourceViewID>Ecommerce DW 2024-2026</DataSourceViewID>
+  </Source>
+  <ErrorConfiguration dwd:design-time-name="36c17ce1-870f-4d66-b6c2-c086a3ca11e8">
+    <KeyNotFound>ReportAndStop</KeyNotFound>
+    <KeyDuplicate>ReportAndStop</KeyDuplicate>
+    <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
+  </ErrorConfiguration>
+  <CurrentStorageMode>Molap</CurrentStorageMode>
+  <Attributes>
+<Attribute dwd:design-time-name="f87ee3e2-3243-4045-aad5-e8c82b7c1a35"><ID>Device Type</ID><Name>Channel</Name><Usage>Key</Usage><KeyColumns><KeyColumn dwd:design-time-name="c15f0fd8-91ff-4905-bed0-7d8051eeacd6"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="18f9d69b-5e15-4b8a-ad9d-7b274dc052ce"><TableID>dbo_Dim_Channel</TableID><ColumnID>Device_Type</ColumnID></Source></KeyColumn><KeyColumn dwd:design-time-name="a37730b8-9ebe-4d6f-b328-d5ff88838c0e"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="4867015a-b32d-4c87-901e-e25f7f2ceed4"><TableID>dbo_Dim_Channel</TableID><ColumnID>Campaign_Source</ColumnID></Source></KeyColumn></KeyColumns><NameColumn dwd:design-time-name="51de2709-0924-49e2-9340-61d81f1be90d"><DataType>WChar</DataType><DataSize>203</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="9a122c37-23a0-4bec-8701-c4c158cae6d2"><TableID>dbo_Dim_Channel</TableID><ColumnID>Channel_Name</ColumnID></Source></NameColumn><AttributeRelationships><AttributeRelationship dwd:design-time-name="7c627b4c-a951-4016-9fb4-b9220cf06a7f"><AttributeID>Campaign Source</AttributeID><Name>Campaign Source</Name></AttributeRelationship></AttributeRelationships><ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState><ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState></Attribute>
+<Attribute dwd:design-time-name="1fd5d094-9b57-421b-a922-fc1680000010"><ID>Campaign Source</ID><Name>Campaign Source</Name><KeyColumns><KeyColumn dwd:design-time-name="fbc1ac39-5fb6-40a8-a0cf-ff61d825a0fd"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="406962a6-b6f3-4da3-9144-5f59e15c6f22"><TableID>dbo_Dim_Channel</TableID><ColumnID>Campaign_Source</ColumnID></Source></KeyColumn></KeyColumns><ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState><ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState></Attribute>
+  </Attributes>
+  <Hierarchies><Hierarchy dwd:design-time-name="d1f1c780-0cf4-4fa1-84ee-695aad550209"><ID>Hierarchy</ID><Name>Marketing</Name><Levels><Level dwd:design-time-name="a730089f-2da9-4b52-b3aa-2a03005fbbdd"><ID>Campaign Source</ID><Name>Campaign Source</Name><SourceAttributeID>Campaign Source</SourceAttributeID></Level><Level dwd:design-time-name="d686ea92-eb34-46db-91db-e0fea95f60c5"><ID>Device Type</ID><Name>Device Type</Name><SourceAttributeID>Device Type</SourceAttributeID></Level></Levels></Hierarchy></Hierarchies>
+  <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>
+</Dimension>

@@ -1,0 +1,124 @@
+﻿<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="737e545b-a939-431b-a24f-2cc52dcb8e99" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>Ecommerce DW 2024-2026</ID>
+  <Name>Ecommerce DW 2024-2026</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+  <Annotations>
+    <Annotation><Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name><Value>true</Value></Annotation>
+  </Annotations>
+  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+  <State>Unprocessed</State>
+  <Dimensions>
+<Dimension dwd:design-time-name="d1987fbd-0fb5-44fd-ae96-e2583977da43"><ID>Fact Sales</ID><Name>Fact Sales</Name><DimensionID>Fact Sales</DimensionID><Attributes><Attribute dwd:design-time-name="4778854d-858a-4bb6-9753-bb3a927e8585"><AttributeID>Order ID</AttributeID></Attribute><Attribute dwd:design-time-name="22099d87-17e9-46ab-bbf8-a66cc9276176"><AttributeID>Order Status</AttributeID></Attribute><Attribute dwd:design-time-name="73b2f8cf-394b-46fa-9c2c-16658c472188"><AttributeID>Payment Status</AttributeID></Attribute><Attribute dwd:design-time-name="8a6dd5ae-bff4-46b3-95a6-d7f0bf181028"><AttributeID>Delivery Status</AttributeID></Attribute><Attribute dwd:design-time-name="357d61af-9db5-4d8d-a4fc-2d28132a834d"><AttributeID>Return Reason</AttributeID></Attribute><Attribute dwd:design-time-name="58129e59-bffc-48ab-a29b-b94f87f065da"><AttributeID>Review Sentiment</AttributeID></Attribute><Attribute dwd:design-time-name="94346f97-a80a-4b1d-ae02-efeec4a0b1f9"><AttributeID>Order Priority</AttributeID></Attribute><Attribute dwd:design-time-name="964ef568-a7ee-4962-a097-1348915afdcb"><AttributeID>Traffic Source</AttributeID></Attribute><Attribute dwd:design-time-name="fb4cd89f-342e-4914-8488-b1f70a8410c8"><AttributeID>Warehouse Location</AttributeID></Attribute><Attribute dwd:design-time-name="7548d54b-014d-4eed-85c4-0108678069bd"><AttributeID>Coupon Used</AttributeID></Attribute><Attribute dwd:design-time-name="e0bd2f00-a0d9-42f1-89a1-c3aa9ee74067"><AttributeID>Installment Plan</AttributeID></Attribute><Attribute dwd:design-time-name="d812b2ce-03eb-4e84-a2b3-ffb9342f8adb"><AttributeID>Is Weekend</AttributeID></Attribute><Attribute dwd:design-time-name="759adab3-1c6a-4447-b989-fa5b5fed7de2"><AttributeID>Abandoned Cart Before</AttributeID></Attribute><Attribute dwd:design-time-name="5deec6b3-996a-4f11-8295-5410b455aac7"><AttributeID>Support Ticket Created</AttributeID></Attribute></Attributes></Dimension>
+<Dimension dwd:design-time-name="357a5749-6ccf-4c51-ae4e-10539d6e8ef3"><ID>Dim Time</ID><Name>Dim Time</Name><DimensionID>Dim Time</DimensionID><Attributes><Attribute dwd:design-time-name="65abe33c-6fdd-4006-a1b9-f165df1ea0e3"><AttributeID>Order Date</AttributeID></Attribute><Attribute dwd:design-time-name="fe864668-34d1-452a-b82d-690b9b745942"><AttributeID>Order Year</AttributeID></Attribute><Attribute dwd:design-time-name="ebd4e580-2969-4f42-97c7-90dd789e356d"><AttributeID>Order Quarter</AttributeID></Attribute><Attribute dwd:design-time-name="53ff4b00-bc5b-41f6-a1e7-c64ef52e5138"><AttributeID>Order Month</AttributeID></Attribute></Attributes><Hierarchies><Hierarchy dwd:design-time-name="fc6ac48d-8bfc-49c5-9e4d-b08f4d1bfcbc"><HierarchyID>Hierarchy</HierarchyID></Hierarchy></Hierarchies></Dimension>
+<Dimension dwd:design-time-name="ae782e37-4e24-4c67-9275-0a58dbe500d5"><ID>Dim Customer</ID><Name>Dim Customer</Name><DimensionID>Dim Customer</DimensionID><Attributes><Attribute dwd:design-time-name="a5c10a88-1f57-43b4-b8bc-2692bbf88f03"><AttributeID>Customer ID</AttributeID></Attribute><Attribute dwd:design-time-name="7fb35352-6070-4918-8467-a802f8c35616"><AttributeID>Customer City</AttributeID></Attribute><Attribute dwd:design-time-name="b98e7197-e6ef-4099-9bed-58cb5f6aec68"><AttributeID>Customer Age</AttributeID></Attribute><Attribute dwd:design-time-name="25945c65-329e-4541-a3a4-b9762991d453"><AttributeID>Customer Gender</AttributeID></Attribute><Attribute dwd:design-time-name="4956f163-629b-43ef-b9cc-cb633a6b3072"><AttributeID>Customer Segment</AttributeID></Attribute></Attributes></Dimension>
+<Dimension dwd:design-time-name="eab888b4-f18e-4970-9589-dcf607b2e736"><ID>Dim Geography</ID><Name>Dim Geography</Name><DimensionID>Dim Geography</DimensionID><Attributes><Attribute dwd:design-time-name="968097e6-105c-45a2-9f90-066ada072555"><AttributeID>Customer City</AttributeID></Attribute><Attribute dwd:design-time-name="f9022695-260d-4c30-a8c1-294afb3b2753"><AttributeID>Customer Country</AttributeID></Attribute></Attributes><Hierarchies><Hierarchy dwd:design-time-name="e583dd17-afb2-4c0c-a578-25750ec53700"><HierarchyID>Hierarchy</HierarchyID></Hierarchy></Hierarchies></Dimension>
+<Dimension dwd:design-time-name="7219217c-aa74-447c-bf35-28a55913d51a"><ID>Dim Product</ID><Name>Dim Product</Name><DimensionID>Dim Product</DimensionID><Attributes><Attribute dwd:design-time-name="67131217-0e13-46d0-84da-38a7a6a0591d"><AttributeID>Product ID</AttributeID></Attribute><Attribute dwd:design-time-name="b68b5444-d1b1-4bb5-bf5e-2c246930232f"><AttributeID>Product Category</AttributeID></Attribute><Attribute dwd:design-time-name="9e324bae-a971-4c8b-9539-2108e47c81a0"><AttributeID>Product Subcategory</AttributeID></Attribute><Attribute dwd:design-time-name="fc9121c5-94c1-4d50-82c8-6d7b714e86d9"><AttributeID>Brand</AttributeID></Attribute></Attributes><Hierarchies><Hierarchy dwd:design-time-name="9cc4f720-6a9f-4ab3-b44c-c42ce26a0a96"><HierarchyID>Hierarchy</HierarchyID></Hierarchy></Hierarchies></Dimension>
+<Dimension dwd:design-time-name="a9ab5e2a-a98a-4b65-a600-e335e47c30c6"><ID>Dim Seller</ID><Name>Dim Seller</Name><DimensionID>Dim Seller</DimensionID><Attributes><Attribute dwd:design-time-name="854baacb-ef3a-4209-aee0-7a28d7c11c9d"><AttributeID>Seller ID</AttributeID></Attribute><Attribute dwd:design-time-name="1bc7702a-fe67-44f1-b8ec-d4057a816ba8"><AttributeID>Seller City</AttributeID></Attribute><Attribute dwd:design-time-name="5aa8ec4e-c0e7-4ca0-878e-187a5bda877e"><AttributeID>Seller Country</AttributeID></Attribute></Attributes><Hierarchies><Hierarchy dwd:design-time-name="4e61b20e-5de1-4221-afe1-186b081e0af2"><HierarchyID>Hierarchy</HierarchyID></Hierarchy></Hierarchies></Dimension>
+<Dimension dwd:design-time-name="cdba886f-2986-4058-9d5b-53b6b81be544"><ID>Dim Shipping</ID><Name>Dim Shipping</Name><DimensionID>Dim Shipping</DimensionID><Attributes><Attribute dwd:design-time-name="7466fb33-b98c-466a-8c7b-ee005f2a5078"><AttributeID>Shipping Method</AttributeID></Attribute><Attribute dwd:design-time-name="e4523f76-ba3b-40c2-828a-0cd233e53564"><AttributeID>Promised Delivery Days</AttributeID></Attribute></Attributes></Dimension>
+<Dimension dwd:design-time-name="c3a13429-60ac-4a55-9783-c935e00cda32"><ID>Dim Payment</ID><Name>Dim Payment</Name><DimensionID>Dim Payment</DimensionID><Attributes><Attribute dwd:design-time-name="02a7c734-cfb1-4502-9c20-d850d00c7ff9"><AttributeID>Payment Method</AttributeID></Attribute></Attributes></Dimension>
+<Dimension dwd:design-time-name="8e9d656a-88ae-4036-a380-68b6562ceafc"><ID>Dim Channel</ID><Name>Dim Channel</Name><DimensionID>Dim Channel</DimensionID><Attributes><Attribute dwd:design-time-name="bb5348a2-6cf2-48c0-ae75-99824c171599"><AttributeID>Device Type</AttributeID></Attribute><Attribute dwd:design-time-name="e5131487-c256-4271-87e5-e9869d590cc2"><AttributeID>Campaign Source</AttributeID></Attribute></Attributes><Hierarchies><Hierarchy dwd:design-time-name="4dc466dc-dfab-46a7-9404-c28f0f12a14e"><HierarchyID>Hierarchy</HierarchyID></Hierarchy></Hierarchies></Dimension>
+  </Dimensions>
+  <MeasureGroups>
+    <MeasureGroup dwd:design-time-name="ebffb16b-7b04-4634-b60d-7309650e7c03">
+      <ID>Fact Sales</ID>
+      <Name>Fact Sales</Name>
+      <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+      <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+      <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+      <State>Unprocessed</State>
+      <Measures>
+<Measure dwd:design-time-name="cc0ee399-fdfd-4cf7-b974-f0e2c7588e82"><ID>Quantity</ID><Name>Quantity</Name><Source dwd:design-time-name="1a5e5e4d-fb06-42df-b814-21ecd1f5a25a"><DataType>Integer</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="b9082b6e-eced-43a4-9a73-2a797f6150ef"><TableID>dbo_Fact_Sales</TableID><ColumnID>Quantity</ColumnID></Source></Source></Measure>
+<Measure dwd:design-time-name="b007f9c6-c911-479c-a1b5-4ca83cc25a85"><ID>Discount Amount USD</ID><Name>Discount Amount USD</Name><Source dwd:design-time-name="cd2ca752-953c-445d-b6fa-b373f0713c2e"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="1a2539b2-1ee8-4b21-96ed-1f7838025b04"><TableID>dbo_Fact_Sales</TableID><ColumnID>Discount_Amount_USD</ColumnID></Source></Source></Measure>
+<Measure dwd:design-time-name="5a6ccb5c-31da-4bca-b613-0515140fdde6"><ID>Total Price USD</ID><Name>Total Price USD</Name><Source dwd:design-time-name="7ba60e60-5374-4ef8-8962-46576ec68758"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="91e083fc-2695-4705-8692-fd29ac20a322"><TableID>dbo_Fact_Sales</TableID><ColumnID>Total_Price_USD</ColumnID></Source></Source></Measure>
+<Measure dwd:design-time-name="014e79c4-1749-470f-b1d5-8d08b5163b78"><ID>Cost USD</ID><Name>Cost USD</Name><Source dwd:design-time-name="34954756-247e-4f32-a226-3fcba81be951"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="1e1ea14e-eec2-4dc5-b026-477adb72f970"><TableID>dbo_Fact_Sales</TableID><ColumnID>Cost_USD</ColumnID></Source></Source></Measure>
+<Measure dwd:design-time-name="e5b73b5b-7d23-4385-8b3a-e5b384eabfc7"><ID>Profit USD</ID><Name>Profit USD</Name><Source dwd:design-time-name="fcf918bc-fbf4-41c2-b034-d16b7bbaa483"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="d346be43-1c0c-4b15-9195-f9cc0565d9b2"><TableID>dbo_Fact_Sales</TableID><ColumnID>Profit_USD</ColumnID></Source></Source></Measure>
+<Measure dwd:design-time-name="f2cdb174-5c96-451d-a77d-c9b129838c5e"><ID>Tax USD</ID><Name>Tax USD</Name><Source dwd:design-time-name="865e8664-f765-4ea6-81f6-909626fd392e"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="9cba3db3-40db-4e0e-963a-26d7203edeb1"><TableID>dbo_Fact_Sales</TableID><ColumnID>Tax_USD</ColumnID></Source></Source></Measure>
+<Measure dwd:design-time-name="8e4df8f7-e0cd-481c-afbf-924d5f9d6538"><ID>Shipping Cost USD</ID><Name>Shipping Cost USD</Name><Source dwd:design-time-name="090bb165-f511-4cd5-a726-36af9c4e29df"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="23ecb22d-76b7-4f3e-88fb-bb7f28e97c6c"><TableID>dbo_Fact_Sales</TableID><ColumnID>Shipping_Cost_USD</ColumnID></Source></Source></Measure>
+<Measure dwd:design-time-name="7d9c2af4-a636-49e0-ad44-e28befc461fa"><ID>Ship Distance KM</ID><Name>Ship Distance KM</Name><Source dwd:design-time-name="85651c0f-f3eb-42f8-8702-511699713897"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="6d47984c-b9cf-437f-8cd6-96314ba37cf7"><TableID>dbo_Fact_Sales</TableID><ColumnID>Ship_Distance_KM</ColumnID></Source></Source><Visible>false</Visible></Measure>
+<Measure dwd:design-time-name="f832fa5f-c3e3-4922-a9ed-0f3055e6ff51"><ID>Fact Sales Count</ID><Name>Fact Sales Count</Name><AggregateFunction>Count</AggregateFunction><Source dwd:design-time-name="b88deeb3-6636-454a-adb2-e6587d174459"><DataType>Integer</DataType><DataSize>4</DataSize><Source xsi:type="RowBinding" dwd:design-time-name="a34fbf3b-80ca-49f0-9398-49102ea239a2"><TableID>dbo_Fact_Sales</TableID></Source></Source></Measure>
+<Measure dwd:design-time-name="e5601b3d-f223-4216-b468-603cd6ef2a19"><ID>Is Late Int</ID><Name>Is Late Int</Name><Source dwd:design-time-name="f20dadfe-553a-4fd0-a2d7-7acf774c2e87"><DataType>Integer</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="e61ddf30-70c7-42e8-921d-fe4900b29c35"><TableID>dbo_Fact_Sales</TableID><ColumnID>Is_Late_Int</ColumnID></Source></Source><Visible>false</Visible></Measure>
+<Measure dwd:design-time-name="54c4fe9e-b73b-4fa7-a490-0db3096e2134"><ID>Rating</ID><Name>Rating</Name><Source dwd:design-time-name="7a924960-e486-4782-8a95-56f8607716c5"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="7ab26518-38fa-40b7-b940-254baad7bda8"><TableID>dbo_Fact_Sales</TableID><ColumnID>Rating</ColumnID></Source></Source><Visible>false</Visible></Measure>
+<Measure dwd:design-time-name="c7246b36-461d-4c9f-861b-19aabc4e9492"><ID>Delivery Days</ID><Name>Delivery Days</Name><Source dwd:design-time-name="2301c263-2f57-4592-bb08-fa521cbdf18b"><DataType>Integer</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="a7b0a60f-8bd7-4888-b9fe-e1789db016ba"><TableID>dbo_Fact_Sales</TableID><ColumnID>Delivery_Days</ColumnID></Source></Source><Visible>false</Visible></Measure>
+<Measure dwd:design-time-name="2dc57f46-e110-428b-9036-a153a9d7255f"><ID>Session Duration Minutes</ID><Name>Session Duration Minutes</Name><Source dwd:design-time-name="ae61b29a-a077-426a-b2eb-58316decd053"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="ecb3b4db-a81b-4541-8223-5136bf78a717"><TableID>dbo_Fact_Sales</TableID><ColumnID>Session_Duration_Minutes</ColumnID></Source></Source><Visible>false</Visible></Measure>
+<Measure dwd:design-time-name="5834a167-0703-4c39-967e-3978c526cd56"><ID>Pages Visited</ID><Name>Pages Visited</Name><Source dwd:design-time-name="b1527281-f198-4faf-9daa-13923ee6dbc5"><DataType>Integer</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="695d5e81-c35a-41a7-91ca-24d612dd5971"><TableID>dbo_Fact_Sales</TableID><ColumnID>Pages_Visited</ColumnID></Source></Source><Visible>false</Visible></Measure>
+<Measure dwd:design-time-name="cfef714a-e1d5-4e6d-b739-111459c64d68"><ID>Fraud Risk Score</ID><Name>Fraud Risk Score</Name><Source dwd:design-time-name="060ad582-460d-4dcc-8969-c534192395fe"><DataType>Double</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="10395589-34a1-4a78-b529-23d1f590faba"><TableID>dbo_Fact_Sales</TableID><ColumnID>Fraud_Risk_Score</ColumnID></Source></Source><Visible>false</Visible></Measure>
+      </Measures>
+      <StorageMode>Molap</StorageMode>
+      <ProcessingMode>Regular</ProcessingMode>
+      <Dimensions>
+<Dimension xsi:type="DegenerateMeasureGroupDimension" dwd:design-time-name="9d3eb152-b822-4ac2-be1e-b02f28dcfcf3"><CubeDimensionID>Fact Sales</CubeDimensionID><Attributes><Attribute dwd:design-time-name="b8edcfa9-0ae1-4307-a9c4-b4e0ad69f811"><AttributeID>Order ID</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="b09f214a-9a45-42fe-b081-0b783437bedc"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="f7cc22e0-e389-43bc-b83e-c58bab44b1cf"><TableID>dbo_Fact_Sales</TableID><ColumnID>Order_ID</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+<Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="ac5217a6-6ebe-430d-b1d6-436cf91b952c"><CubeDimensionID>Dim Time</CubeDimensionID><Attributes><Attribute dwd:design-time-name="ff3b6041-2573-4bc8-bf41-c11e3d762ad2"><AttributeID>Order Date</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="21f8e27f-3356-4d9a-955d-feca9cde8a69"><DataType>Date</DataType><Source xsi:type="ColumnBinding" dwd:design-time-name="a613f685-2cc3-4e21-b799-b3d74977f53b"><TableID>dbo_Fact_Sales</TableID><ColumnID>Order_Date</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+<Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="553f10dd-708e-4cc0-9c7f-94ab00b9ee5d"><CubeDimensionID>Dim Customer</CubeDimensionID><Attributes><Attribute dwd:design-time-name="4a17ce8d-c566-43cf-a621-653ce13d3584"><AttributeID>Customer ID</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="57c00917-6ebe-420b-bbf7-b8bd0f9c9f7f"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="e0a24644-5afb-46f9-b819-9f3e5a1a720c"><TableID>dbo_Fact_Sales</TableID><ColumnID>Customer_ID</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+<Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="d5b48911-f103-4d34-9962-f070a65244af"><CubeDimensionID>Dim Geography</CubeDimensionID><Attributes><Attribute dwd:design-time-name="7b219fb3-8c42-49b4-9864-197235b955fb"><AttributeID>Customer City</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="d7bff71b-7667-4e7c-90e5-dc64f69623ab"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="7eccbddd-b58c-40aa-93b0-5762628459eb"><TableID>dbo_Fact_Sales</TableID><ColumnID>Customer_City</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+<Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="211d95bc-a6a9-475a-8845-a00940e57135"><CubeDimensionID>Dim Product</CubeDimensionID><Attributes><Attribute dwd:design-time-name="aec10e80-69a4-4022-bf69-71953a30ebe9"><AttributeID>Product ID</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="9ce347ae-d2d7-4f86-8d9b-b38a772a1b54"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="d2c6413e-fea9-4f75-be9e-9be0bdf519c8"><TableID>dbo_Fact_Sales</TableID><ColumnID>Product_ID</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+<Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="901da61d-b1af-4cc7-9a91-902bbeb2bd59"><CubeDimensionID>Dim Seller</CubeDimensionID><Attributes><Attribute dwd:design-time-name="2c59e945-30b3-468c-bbc1-01e05f0a44a1"><AttributeID>Seller ID</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="c1ea7987-d125-46c4-950c-d182ff5acbb7"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="50b56348-2dc5-4090-bbe9-be1d5d8fcc4c"><TableID>dbo_Fact_Sales</TableID><ColumnID>Seller_ID</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+<Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="1ab75f0a-e21c-40cd-b691-db0625e5066f"><CubeDimensionID>Dim Shipping</CubeDimensionID><Attributes><Attribute dwd:design-time-name="6aac2018-1c2d-4f6c-bffa-c9884954a4b3"><AttributeID>Shipping Method</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="16d94390-ef7a-492b-9215-05d30fa529bb"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="8d3a3107-fef1-4235-9408-c2b5d8443e6e"><TableID>dbo_Fact_Sales</TableID><ColumnID>Shipping_Method</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+<Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="a0951199-a07a-49c1-bc44-5557a7f4277d"><CubeDimensionID>Dim Payment</CubeDimensionID><Attributes><Attribute dwd:design-time-name="93632c07-cfda-427b-a880-6f8e8c08426b"><AttributeID>Payment Method</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="94cceaaa-e857-4883-bd25-f287b49e791c"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="fbdc63d6-c49d-4356-a1bc-e73f879fc60e"><TableID>dbo_Fact_Sales</TableID><ColumnID>Payment_Method</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+<Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="41ad99d4-29ba-4f68-8f0c-e909e3043b9d"><CubeDimensionID>Dim Channel</CubeDimensionID><Attributes><Attribute dwd:design-time-name="2df41731-ed14-4cf5-872c-c6155baef666"><AttributeID>Device Type</AttributeID><KeyColumns><KeyColumn dwd:design-time-name="c022fde1-e69c-41cc-a12e-f28e51ebdd2e"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="a29b4474-d1ee-400e-a08b-ace3c8aef30b"><TableID>dbo_Fact_Sales</TableID><ColumnID>Device_Type</ColumnID></Source></KeyColumn><KeyColumn dwd:design-time-name="99584789-90ef-4463-990e-e740618a1eb9"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="04c4d67e-84e4-4fa1-af18-646e5b164f3b"><TableID>dbo_Fact_Sales</TableID><ColumnID>Campaign_Source</ColumnID></Source></KeyColumn></KeyColumns><Type>Granularity</Type></Attribute></Attributes></Dimension>
+      </Dimensions>
+    </MeasureGroup>
+  </MeasureGroups>
+  <Source dwd:design-time-name="44381f3f-0a2e-488a-8d5b-9e1bba9f1c06">
+    <DataSourceViewID>Ecommerce DW 2024-2026</DataSourceViewID>
+  </Source>
+  <MdxScripts>
+    <MdxScript dwd:design-time-name="af519128-f5be-4e90-9a23-330456017b73">
+      <ID>MdxScript</ID>
+      <Name>MdxScript</Name>
+      <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+      <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+      <Commands>
+        <Command>
+          <Text>/*
+The CALCULATE command controls the aggregation of leaf cells in the cube.
+If the CALCULATE command is deleted or modified, the data within the cube is affected.
+You should edit this command only if you manually specify how the cube is aggregated.
+*/
+CALCULATE;
+CREATE MEMBER CURRENTCUBE.[Measures].[Discount Rate]
+AS IIF([Measures].[Total Price USD] + [Measures].[Discount Amount USD] = 0, NULL, [Measures].[Discount Amount USD] / ([Measures].[Total Price USD] + [Measures].[Discount Amount USD])), 
+FORMAT_STRING = "Percent", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Delivery Days]
+AS IIF([Measures].[Fact Sales Count] = 0, NULL, [Measures].[Delivery Days] / [Measures].[Fact Sales Count]), 
+FORMAT_STRING = "0.0", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Rating]
+AS IIF([Measures].[Fact Sales Count] = 0, NULL, [Measures].[Rating] / [Measures].[Fact Sales Count]), 
+FORMAT_STRING = "0.00", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Profit Margin]
+AS IIF([Measures].[Total Price USD] = 0, NULL, [Measures].[Profit USD] / [Measures].[Total Price USD]), 
+FORMAT_STRING = "Percent", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Late Rate]
+AS IIF([Measures].[Fact Sales Count] = 0, NULL, [Measures].[Is Late Int] / [Measures].[Fact Sales Count]), 
+FORMAT_STRING = "Percent", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Order Value]
+AS IIF([Measures].[Fact Sales Count] = 0, NULL, [Measures].[Total Price USD] / [Measures].[Fact Sales Count]), 
+FORMAT_STRING = "#,##0.00", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Ship Distance KM]
+AS IIF([Measures].[Fact Sales Count] = 0, NULL, [Measures].[Ship Distance KM] / [Measures].[Fact Sales Count]), 
+FORMAT_STRING = "#,##0.0", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Session Minutes]
+AS IIF([Measures].[Fact Sales Count] = 0, NULL, [Measures].[Session Duration Minutes] / [Measures].[Fact Sales Count]), 
+FORMAT_STRING = "0.0", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Pages Visited]
+AS IIF([Measures].[Fact Sales Count] = 0, NULL, [Measures].[Pages Visited] / [Measures].[Fact Sales Count]), 
+FORMAT_STRING = "0.0", 
+VISIBLE = 1  ; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Avg Fraud Risk Score]
+AS IIF([Measures].[Fact Sales Count] = 0, NULL, [Measures].[Fraud Risk Score] / [Measures].[Fact Sales Count]), 
+FORMAT_STRING = "0.0", 
+VISIBLE = 1  ; 
+</Text>
+        </Command>
+      </Commands>
+    </MdxScript>
+  </MdxScripts>
+</Cube>

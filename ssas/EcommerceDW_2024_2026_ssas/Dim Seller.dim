@@ -1,0 +1,27 @@
+﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="ee43e563-3599-4c38-8f09-4d981dc73a9f" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>Dim Seller</ID>
+  <Name>Dim Seller</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+  <Annotations>
+    <Annotation><Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name><Value>true</Value></Annotation>
+  </Annotations>
+  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+  <State>Unprocessed</State>
+  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="80188362-b743-42db-9b9c-919c5e5a9c2c">
+    <DataSourceViewID>Ecommerce DW 2024-2026</DataSourceViewID>
+  </Source>
+  <ErrorConfiguration dwd:design-time-name="3058eeaa-0bf2-48a0-ae2b-abc6bd8561e2">
+    <KeyNotFound>ReportAndStop</KeyNotFound>
+    <KeyDuplicate>ReportAndStop</KeyDuplicate>
+    <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
+  </ErrorConfiguration>
+  <CurrentStorageMode>Molap</CurrentStorageMode>
+  <Attributes>
+<Attribute dwd:design-time-name="def2165a-5f14-4714-b04f-274ad8e5f0fa"><ID>Seller ID</ID><Name>Seller ID</Name><Usage>Key</Usage><KeyColumns><KeyColumn dwd:design-time-name="f6356854-187c-4bf9-aefc-af890bfd0f9a"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="5eb3faee-2717-4a1e-83b8-9af42be5525a"><TableID>dbo_Dim_Seller</TableID><ColumnID>Seller_ID</ColumnID></Source></KeyColumn></KeyColumns><AttributeRelationships><AttributeRelationship dwd:design-time-name="36394870-af71-473b-8d73-df84444b6d57"><AttributeID>Seller City</AttributeID><Name>Seller City</Name></AttributeRelationship></AttributeRelationships><OrderBy>Key</OrderBy><ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState><ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState></Attribute>
+<Attribute dwd:design-time-name="4aa156fc-293f-4802-ba81-5c41796a96af"><ID>Seller City</ID><Name>Seller City</Name><KeyColumns><KeyColumn dwd:design-time-name="d55a0d2a-6bfb-43b3-a9c7-0b938b37c136"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="546637ba-39df-49b0-9b91-20940655bb7a"><TableID>dbo_Dim_Seller</TableID><ColumnID>Seller_City</ColumnID></Source></KeyColumn></KeyColumns><AttributeRelationships><AttributeRelationship dwd:design-time-name="2a544ac3-de7e-4b75-9a97-870bb4452a54"><AttributeID>Seller Country</AttributeID><Name>Seller Country</Name></AttributeRelationship></AttributeRelationships><ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState><ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState></Attribute>
+<Attribute dwd:design-time-name="6d4bad72-9c3e-44c0-b5ab-ed2c16c5848b"><ID>Seller Country</ID><Name>Seller Country</Name><KeyColumns><KeyColumn dwd:design-time-name="3181223f-1929-4c3c-a615-d2c965cc65f6"><DataType>WChar</DataType><DataSize>100</DataSize><Source xsi:type="ColumnBinding" dwd:design-time-name="dfe986a8-19c2-4106-99d6-b9734fba9cd0"><TableID>dbo_Dim_Seller</TableID><ColumnID>Seller_Country</ColumnID></Source></KeyColumn></KeyColumns><ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState><ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState></Attribute>
+  </Attributes>
+  <Hierarchies><Hierarchy dwd:design-time-name="82259947-b69a-4070-bcbc-b35e1540cd67"><ID>Hierarchy</ID><Name>Seller Location</Name><Levels><Level dwd:design-time-name="049625f5-575b-4ad8-96cb-2ee23c1543ce"><ID>Seller Country</ID><Name>Seller Country</Name><SourceAttributeID>Seller Country</SourceAttributeID></Level><Level dwd:design-time-name="f6455202-950d-4717-92fb-8f10c687cc5a"><ID>Seller City</ID><Name>Seller City</Name><SourceAttributeID>Seller City</SourceAttributeID></Level><Level dwd:design-time-name="dbdedf73-4998-47e2-aa38-aff71c7fedbe"><ID>Seller ID</ID><Name>Seller ID</Name><SourceAttributeID>Seller ID</SourceAttributeID></Level></Levels></Hierarchy></Hierarchies>
+  <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>
+</Dimension>
