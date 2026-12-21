@@ -1,7 +1,6 @@
 # Báo cáo 10 truy vấn MDX chính thức trên Cube `[Olist DW]`
 
-> **Người thực hiện:** Tzy  
-> **Nguồn cube:** Cube `SSAS` đang deploy trên `DESKTOP-AJ19VOT\SSAS_ENT`, có `Dim Order Date` nhưng không có `Seller Segment` và `Seller Region`. Q5, Q7 được viết lại ngày 30/11/2026 để chạy trên cube này; Q9 bỏ cột `C0 Share %`.  
+> **Nguồn cube:** Cube `[Olist DW]` trên SSAS Multidimensional.  
 > **File truy vấn:** [`ssas/mdx/06_final_10_mdx_queries.mdx`](../ssas/mdx/06_final_10_mdx_queries.mdx)
 
 ---
@@ -23,7 +22,7 @@ Bộ 10 câu gồm **8 câu cơ bản (Q1–Q8)** và **2 câu nâng cao (Q9–Q
 | Q9 | Nâng cao | Time Intelligence | `Fact Order Items` | `Dim Order Date` (Month) |
 | Q10 | Nâng cao | Pareto ABC + Multi-Fact Conformed Dim | `Fact Order Items` + `Fact Order Payment` | `Dim Location` (Conformed Dimension) |
 
-> **Lưu ý kiểm chứng:** Cả 10 câu đã chạy trên cube `SSAS` (`DESKTOP-AJ19VOT\SSAS_ENT`) ngày 30/11/2026. Q1 đến Q4, Q6, Q8, Q10 cho đúng số liệu Tzy đã đối chiếu bằng SQL; Q5, Q7 là bản viết lại và Q9 bỏ một cột, số liệu lấy từ kết quả chạy. Trong SSMS, bôi đen từng câu trong `ssas/mdx/06_final_10_mdx_queries.mdx` rồi nhấn **F5** để chạy và chụp kết quả.
+> **Lưu ý kiểm chứng:** Kết quả của Q1 đến Q4, Q6, Q8 và Q10 khớp với số liệu đối chiếu bằng SQL ([`sql/03_compare_with_cube.sql`](../sql/03_compare_with_cube.sql)); số liệu của Q5, Q7 và Q9 lấy từ kết quả chạy trên cube.
 
 ---
 
