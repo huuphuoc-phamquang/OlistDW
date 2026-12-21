@@ -1,6 +1,6 @@
 # Phần SSAS: Cube, Dimension và Truy Vấn MDX (Olist DW)
 
-> **Môi trường:** SQL Server 2025 Enterprise Developer, SSAS Multidimensional (instance `DESKTOP-AJ19VOT\SSAS_ENT`), Visual Studio + extension *SSAS Projects*.  
+> **Môi trường:** SQL Server 2025 Enterprise Developer, SSAS Multidimensional (instance `<YOUR_SSAS_INSTANCE>`), Visual Studio + extension *SSAS Projects*.  
 > **Nguồn dữ liệu:** Database `OlistDW` (nạp từ `data/processed/*.csv` qua SSIS, xem `README.md`).
 
 ---
@@ -39,7 +39,7 @@
    * `dim_product` liên kết tới `dim_product_category` (qua `product_category_name`).
 5. **Dimensions:** Chuột phải *Dimensions* → *New Dimension* → Chọn bảng tương ứng, cấu hình thuộc tính và Hierarchy như Mục 3.
 6. **Cube:** Chuột phải *Cubes* → *New Cube* → Tạo 3 Measure Group từ 3 bảng fact. Thêm các Named Calculation ở Mục 4.1 vào DSV trước khi tạo cube. Kiểm tra quan hệ tại tab *Dimension Usage*.
-7. **Deploy:** Project Properties → *Deployment* → Server: `DESKTOP-AJ19VOT\SSAS_ENT`, Database: `SSAS` → Chuột phải project chọn **Deploy** (hệ thống sẽ tự nạp và process dữ liệu).
+7. **Deploy:** Project Properties → *Deployment* → Server: `<YOUR_SSAS_INSTANCE>`, Database: `SSAS` → Chuột phải project chọn **Deploy** (hệ thống sẽ tự nạp và process dữ liệu).
 
 ---
 
@@ -95,7 +95,7 @@
 
 ## 5. Hướng dẫn chạy truy vấn MDX
 
-* **Thao tác:** Mở SSMS → Kết nối Server type **Analysis Services** (`DESKTOP-AJ19VOT\SSAS_ENT`) → Chuột phải database `SSAS` → **New Query → MDX**.
+* **Thao tác:** Mở SSMS → Kết nối Server type **Analysis Services** (`<YOUR_SSAS_INSTANCE>`) → Chuột phải database `SSAS` → **New Query → MDX**.
 * **Nguyên tắc chạy:** Bôi đen **từng câu đơn lẻ rồi nhấn F5**. Không chạy cùng lúc nhiều câu vì SSAS không hỗ trợ đa lệnh trong một batch.
 * **Khung cú pháp cơ bản:**
   ```mdx
