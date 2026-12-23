@@ -12,10 +12,19 @@ Dữ liệu gốc (SQLite/CSV) → Tiền xử lý (Python) → ETL (SSIS) → S
   → Phân cụm nhà bán hàng (scikit-learn)
 ```
 
-<!-- TODO: chèn 2 đến 3 ảnh chụp dashboard Power BI, ví dụ:
-![Dashboard doanh thu theo tháng](docs/images/powerbi_q09.png)
-![Dashboard doanh thu theo bang](docs/images/powerbi_q03.png)
--->
+![Dashboard Power BI: doanh thu theo tháng](docs/images/powerbi_q9_monthly.png)
+
+Báo cáo Power BI gồm 5 trang. Mỗi trang có 4 KPI, một thẻ insight do DAX tính từ dữ liệu cube và 2 visual. Bản PDF đầy đủ: [reports/Olist_DW_powerbi_report.pdf](reports/Olist_DW_powerbi_report.pdf).
+
+<details>
+<summary>Xem 4 trang còn lại</summary>
+
+![Top 10 ngành hàng](docs/images/powerbi_q2_category.png)
+![Bang và thành phố](docs/images/powerbi_q3_state_city.png)
+![Hình thức thanh toán](docs/images/powerbi_q6_payment.png)
+![Kênh marketing](docs/images/powerbi_q8_marketing.png)
+
+</details>
 
 ## Phát hiện nghiệp vụ chính
 
@@ -90,7 +99,7 @@ Mười truy vấn trong [ssas/mdx/06_final_10_mdx_queries.mdx](ssas/mdx/06_fina
 | Hành vi thanh toán | Q6 (phương thức thanh toán × bang) | Dice |
 | Phễu tuyển nhà bán hàng | Q7 (kênh × năm), Q8 (tỷ lệ chuyển đổi theo kênh) | Pivot, calculated member |
 
-Kết quả chi tiết và diễn giải của từng truy vấn nằm tại [docs/mdx_10_queries_report.md](docs/mdx_10_queries_report.md). Năm báo cáo trực quan (Q2, Q3, Q6, Q8, Q9) có ở cả [Excel](reports/olist_dw_excel_report.xlsx) và [Power BI](reports/powerbi/Olist_DW.pbip).
+Kết quả chi tiết và diễn giải của từng truy vấn nằm tại [docs/mdx_10_queries_report.md](docs/mdx_10_queries_report.md). Năm báo cáo trực quan (Q2, Q3, Q6, Q8, Q9) có ở cả [Excel](reports/olist_dw_excel_report.xlsx) và [Power BI](reports/powerbi/Olist_DW.pbip) (bản [PDF](reports/Olist_DW_powerbi_report.pdf)).
 
 ### Phân cụm nhà bán hàng
 
@@ -144,6 +153,7 @@ Olist_DW/
 │   └── mdx/                        10 truy vấn phân tích, 5 truy vấn cho báo cáo, truy vấn đối chiếu
 ├── reports/
 │   ├── olist_dw_excel_report.xlsx  báo cáo Excel kết nối cube
+│   ├── Olist_DW_powerbi_report.pdf bản xuất PDF của báo cáo Power BI
 │   └── powerbi/                    báo cáo Power BI (Olist_DW.pbip) và script build_pbip.py
 ├── mining/                         module trích xuất đặc trưng và unit test
 ├── artifacts/                      kết quả phân cụm: biểu đồ, hồ sơ cụm, summary.json
