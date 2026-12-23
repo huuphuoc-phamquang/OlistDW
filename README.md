@@ -192,14 +192,6 @@ Thay các giá trị sau theo môi trường của bạn:
 - **Power BI:** trong *Transform data → Manage parameters*, đặt `ServerName = <YOUR_SSAS_INSTANCE>` và `DatabaseName` theo tên database SSAS đã deploy.
 - **Notebook phân cụm:** đặt biến môi trường `OLIST_DW_CONN` thành chuỗi kết nối tới `OlistDW`.
 
-## Giới hạn và hướng phát triển
-
-- **Nạp toàn bộ (full load):** package SSIS hiện nạp lại toàn bộ từ CSV, và muốn chạy lại thì phải tạo lại bảng bằng `01_create_tables.sql`. Bước tiếp theo là chuyển sang nạp tăng dần (incremental load) qua tầng staging.
-- **Chưa lưu lịch sử thay đổi:** `dim_seller` và `dim_customer` chỉ lưu một phiên bản cho mỗi đối tượng. Áp dụng SCD Type 2 sẽ giúp phân tích theo đúng trạng thái tại thời điểm phát sinh đơn hàng.
-- **Cấu hình còn gắn với máy phát triển:** chuỗi kết nối và đường dẫn tệp đang nằm trong Connection Manager. Hướng cải thiện là chuyển chúng sang SSIS Project Parameters hoặc environment trong SSIS Catalog.
-- **Chưa tự động hoá:** pipeline đang chạy thủ công. Có thể lập lịch ETL và xử lý cube bằng SQL Server Agent.
-- **Phân cụm tĩnh:** mô hình hiện huấn luyện một lần trên dữ liệu lịch sử. Khi có dữ liệu mới, cần chạy lại định kỳ và theo dõi sự dịch chuyển của seller giữa các cụm.
-
 ---
 
 <sub>Dự án thực hiện trong khuôn khổ môn Kho dữ liệu và OLAP (IS217), Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.</sub>
